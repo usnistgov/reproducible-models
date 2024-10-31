@@ -1,0 +1,1060 @@
+#+title: ElemNet1
+*Disclaimer*: I did not write ElemNet, I am using what is in
+[[https://github.com/usnistgov/jarvis_leaderboard/blob/68c19dd5fdd7cbe5c386696cec32f5ba1ab7b0db/jarvis_leaderboard/contributions/ElemNet1/run.py][this file from jarvis_leaderboard]]
+as a simple test case for investigating reproducible machine learning
+environments, training, and inference. As I am confused by the licensing
+situation around distributing modified ElemNet code from jarvis_leaderboard this repository should not be made public until that is made more clear.
+
+* Step 1: Getting it to run at all
+We need a list of dependencies.
+
+metadata.json lists the following:
+#+begin_src json
+{
+    "model_name": "ElemNet",
+    "project_url": "https://www.nature.com/articles/s41598-018-35934-y",
+    "date_submitted": "01-14-2023",
+    "author_email": "vishugupta2020@u.northwestern.edu",
+    "database_version": "12-12-2022",
+    "team_name": "NorthWestern_University",
+    "time_taken_seconds": {
+        "AI-SinglePropertyPrediction-formula_energy-ssub-test-mae.csv.zip": "",
+        "AI-SinglePropertyPrediction-magnetic_moment-mag2d_chem-test-mae.csv.zip": "",
+        "AI-SinglePropertyPrediction-Tc-supercon_chem-test-mae.csv.zip": ""
+    },
+    "language": "python",
+    "os": "linux",
+    "software_used": "jarvis-tools,numpy,scipy,torch,alignn",
+    "hardware_used": "nisaba-cluster at NIST, V100 Tesla GPU",
+    "git_url": []
+}
+#+end_src
+
+Oh no.
+
+#+begin_src sh :results drawer
+grep "import" src/run.py
+#+end_src
+
+#+RESULTS:
+:results:
+from jarvis.db.figshare import  get_request_data
+import pandas as pd
+import json,zipfile
+import numpy as np
+get_ipython().run_cell_magic('time', '', 'from jarvis.ai.descriptors.elemental import get_element_fraction_desc\nfrom jarvis.ai.descriptors.cfid import CFID,get_chem_only_descriptors\nfrom tqdm import tqdm\nimport numpy as np\nfrom sklearn.model_selection import train_test_split\nimport lightgbm as lgb\nfrom sklearn.metrics import mean_absolute_error\n\nlgbm = lgb.LGBMRegressor(\n    # device="gpu",\n    n_estimators=1170,\n    learning_rate=0.15,\n    num_leaves=273,\n)\nX_train=[]\ny_train=[]\nX_test=[]\ny_test=[]\ntrain_ids=[]\ntest_ids=[]\nfor i,ii in train_df.iterrows():\n    desc=get_element_fraction_desc(ii[\'formula\'])\n    #desc=get_chem_only_descriptors(ii[\'composition\'])[0]\n    X_train.append(desc)\n    y_train.append(ii[\'formula_energy\'])\n    train_ids.append(ii[\'id\'])\nfor i,ii in test_df.iterrows():\n    desc=get_element_fraction_desc(ii[\'formula\'])\n    #desc=get_chem_only_descriptors(ii[\'composition\'])[0]\n    X_test.append(desc)\n    y_test.append(ii[\'formula_energy\'])\n    test_ids.append(ii[\'id\'])\n    \nX_train=np.array(X_train,dtype=\'float\')\ny_train=np.array(y_train,dtype=\'float\')\nX_test=np.array(X_test,dtype=\'float\')\ny_test=np.array(y_test,dtype=\'float\')\n')
+import numpy as np
+import tensorflow as tf
+import random
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import Dense, LeakyReLU
+from tensorflow.keras.layers import Dropout
+from tensorflow.keras.models import Model
+from tensorflow.keras.layers import Input
+from tensorflow.keras.layers import Activation
+from tensorflow.keras import optimizers
+from tensorflow.keras.callbacks import EarlyStopping, ReduceLROnPlateau
+from sklearn.metrics import mean_absolute_error, mean_squared_error
+import os
+from jarvis.db.figshare import  get_request_data
+import pandas as pd
+import json,zipfile
+import numpy as np
+from jarvis.ai.descriptors.elemental import get_element_fraction_desc
+from jarvis.ai.descriptors.cfid import CFID,get_chem_only_descriptors
+from tqdm import tqdm
+import numpy as np
+from sklearn.model_selection import train_test_split
+import lightgbm as lgb
+from sklearn.metrics import mean_absolute_error
+import numpy as np
+import tensorflow as tf
+import random
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import Dense, LeakyReLU
+from tensorflow.keras.layers import Dropout
+from tensorflow.keras.models import Model
+from tensorflow.keras.layers import Input
+from tensorflow.keras.layers import Activation
+from tensorflow.keras import optimizers
+from tensorflow.keras.callbacks import EarlyStopping, ReduceLROnPlateau
+from sklearn.metrics import mean_absolute_error, mean_squared_error
+import os
+import json,zipfile
+import numpy as np
+from jarvis.db.figshare import  get_request_data
+import pandas as pd
+from jarvis.ai.descriptors.elemental import get_element_fraction_desc
+from jarvis.ai.descriptors.cfid import CFID,get_chem_only_descriptors
+from tqdm import tqdm
+import numpy as np
+from sklearn.model_selection import train_test_split
+import lightgbm as lgb
+from sklearn.metrics import mean_absolute_error
+import numpy as np
+import tensorflow as tf
+import random
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import Dense, LeakyReLU
+from tensorflow.keras.layers import Dropout
+from tensorflow.keras.models import Model
+from tensorflow.keras.layers import Input
+from tensorflow.keras.layers import Activation
+from tensorflow.keras import optimizers
+from tensorflow.keras.callbacks import EarlyStopping, ReduceLROnPlateau
+from sklearn.metrics import mean_absolute_error, mean_squared_error
+import os
+:end:
+
+
+We will need a reasonable way of coming up with a decent guess automatically.
+[[https://docs.python.org/3/library/modulefinder.html][python modulefinder]] could be used if needed.
+
+#+begin_src sh :results drawer
+nix run nixpkgs#ruff check
+#+end_src
+
+#+RESULTS:
+:results:
+src/run.py:19:1: E402 Module level import not at top of file
+   |
+19 | import pandas as pd
+   | ^^^^^^^^^^^^^^^^^^^ E402
+20 | df = pd.DataFrame(dat)
+   |
+
+src/run.py:32:1: E401 [*] Multiple imports on one line
+   |
+32 | import json,zipfile
+   | ^^^^^^^^^^^^^^^^^^^ E401
+33 | import numpy as np
+34 | path = "../../benchmarks/AI/SinglePropertyPrediction/ssub_formula_energy.json.zip"
+   |
+   = help: Split imports
+
+src/run.py:32:1: E402 Module level import not at top of file
+   |
+32 | import json,zipfile
+   | ^^^^^^^^^^^^^^^^^^^ E402
+33 | import numpy as np
+34 | path = "../../benchmarks/AI/SinglePropertyPrediction/ssub_formula_energy.json.zip"
+   |
+
+src/run.py:33:1: E402 Module level import not at top of file
+   |
+32 | import json,zipfile
+33 | import numpy as np
+   | ^^^^^^^^^^^^^^^^^^ E402
+34 | path = "../../benchmarks/AI/SinglePropertyPrediction/ssub_formula_energy.json.zip"
+35 | js_tag = "ssub_formula_energy.json"
+   |
+
+src/run.py:74:1: F821 Undefined name `get_ipython`
+   |
+74 | get_ipython().run_cell_magic('time', '', 'from jarvis.ai.descriptors.elemental import get_element_fraction_desc\nfrom jarvis.ai.descriptors.cfid import CFID,get_chem_only_descriptors\nfrom tqdm import tqdm\nimport numpy as np\nfrom sklearn.model_selection import train_test_split\nimport lightgbm as lgb\nfrom sklearn.metrics import mean_absolute_error\n\nlgbm = lgb.LGBMRegressor(\n    # device="gpu",\n    n_estimators=1170,\n    learning_rate=0.15,\n    num_leaves=273,\n)\nX_train=[]\ny_train=[]\nX_test=[]\ny_test=[]\ntrain_ids=[]\ntest_ids=[]\nfor i,ii in train_df.iterrows():\n    desc=get_element_fraction_desc(ii[\'formula\'])\n    #desc=get_chem_only_descriptors(ii[\'composition\'])[0]\n    X_train.append(desc)\n    y_train.append(ii[\'formula_energy\'])\n    train_ids.append(ii[\'id\'])\nfor i,ii in test_df.iterrows():\n    desc=get_element_fraction_desc(ii[\'formula\'])\n    #desc=get_chem_only_descriptors(ii[\'composition\'])[0]\n    X_test.append(desc)\n    y_test.append(ii[\'formula_energy\'])\n    test_ids.append(ii[\'id\'])\n    \nX_train=np.array(X_train,dtype=\'float\')\ny_train=np.array(y_train,dtype=\'float\')\nX_test=np.array(X_test,dtype=\'float\')\ny_test=np.array(y_test,dtype=\'float\')\n')
+   | ^^^^^^^^^^^ F821
+   |
+
+src/run.py:81:19: F821 Undefined name `X_train`
+   |
+80 | #Split train into train-val split
+81 | n_train = int(len(X_train)*0.8)
+   |                   ^^^^^^^ F821
+82 | n_val = len(X_train)-n_train
+83 | n_train,n_val,X_train.shape
+   |
+
+src/run.py:82:13: F821 Undefined name `X_train`
+   |
+80 | #Split train into train-val split
+81 | n_train = int(len(X_train)*0.8)
+82 | n_val = len(X_train)-n_train
+   |             ^^^^^^^ F821
+83 | n_train,n_val,X_train.shape
+84 | X_train = X_train[:n_train]
+   |
+
+src/run.py:83:15: F821 Undefined name `X_train`
+   |
+81 | n_train = int(len(X_train)*0.8)
+82 | n_val = len(X_train)-n_train
+83 | n_train,n_val,X_train.shape
+   |               ^^^^^^^ F821
+84 | X_train = X_train[:n_train]
+85 | y_train = y_train[:n_train]
+   |
+
+src/run.py:84:11: F821 Undefined name `X_train`
+   |
+82 | n_val = len(X_train)-n_train
+83 | n_train,n_val,X_train.shape
+84 | X_train = X_train[:n_train]
+   |           ^^^^^^^ F821
+85 | y_train = y_train[:n_train]
+86 | X_val = X_train[-n_val:]
+   |
+
+src/run.py:85:11: F821 Undefined name `y_train`
+   |
+83 | n_train,n_val,X_train.shape
+84 | X_train = X_train[:n_train]
+85 | y_train = y_train[:n_train]
+   |           ^^^^^^^ F821
+86 | X_val = X_train[-n_val:]
+87 | y_val = y_train[-n_val:]
+   |
+
+src/run.py:93:15: F821 Undefined name `X_test`
+   |
+93 | X_train.shape,X_test.shape
+   |               ^^^^^^ F821
+   |
+
+src/run.py:99:1: E402 Module level import not at top of file
+    |
+ 99 | import numpy as np
+    | ^^^^^^^^^^^^^^^^^^ E402
+100 | np.random.seed(1234567)
+101 | import tensorflow as tf
+    |
+
+src/run.py:101:1: E402 Module level import not at top of file
+    |
+ 99 | import numpy as np
+100 | np.random.seed(1234567)
+101 | import tensorflow as tf
+    | ^^^^^^^^^^^^^^^^^^^^^^^ E402
+102 | tf.random.set_seed(1234567)
+103 | import random
+    |
+
+src/run.py:103:1: E402 Module level import not at top of file
+    |
+101 | import tensorflow as tf
+102 | tf.random.set_seed(1234567)
+103 | import random
+    | ^^^^^^^^^^^^^ E402
+104 | random.seed(1234567)
+    |
+
+src/run.py:106:1: E402 Module level import not at top of file
+    |
+104 | random.seed(1234567)
+105 |
+106 | from tensorflow.keras.models import Sequential
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ E402
+107 | from tensorflow.keras.layers import Dense, LeakyReLU
+108 | from tensorflow.keras.layers import Dropout
+    |
+
+src/run.py:107:1: E402 Module level import not at top of file
+    |
+106 | from tensorflow.keras.models import Sequential
+107 | from tensorflow.keras.layers import Dense, LeakyReLU
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ E402
+108 | from tensorflow.keras.layers import Dropout
+109 | from tensorflow.keras.models import Model
+    |
+
+src/run.py:108:1: E402 Module level import not at top of file
+    |
+106 | from tensorflow.keras.models import Sequential
+107 | from tensorflow.keras.layers import Dense, LeakyReLU
+108 | from tensorflow.keras.layers import Dropout
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ E402
+109 | from tensorflow.keras.models import Model
+110 | from tensorflow.keras.layers import Input
+    |
+
+src/run.py:109:1: E402 Module level import not at top of file
+    |
+107 | from tensorflow.keras.layers import Dense, LeakyReLU
+108 | from tensorflow.keras.layers import Dropout
+109 | from tensorflow.keras.models import Model
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ E402
+110 | from tensorflow.keras.layers import Input
+111 | from tensorflow.keras.layers import Activation
+    |
+
+src/run.py:110:1: E402 Module level import not at top of file
+    |
+108 | from tensorflow.keras.layers import Dropout
+109 | from tensorflow.keras.models import Model
+110 | from tensorflow.keras.layers import Input
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ E402
+111 | from tensorflow.keras.layers import Activation
+112 | from tensorflow.keras import optimizers
+    |
+
+src/run.py:111:1: E402 Module level import not at top of file
+    |
+109 | from tensorflow.keras.models import Model
+110 | from tensorflow.keras.layers import Input
+111 | from tensorflow.keras.layers import Activation
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ E402
+112 | from tensorflow.keras import optimizers
+113 | from tensorflow.keras.callbacks import EarlyStopping, ReduceLROnPlateau
+    |
+
+src/run.py:112:1: E402 Module level import not at top of file
+    |
+110 | from tensorflow.keras.layers import Input
+111 | from tensorflow.keras.layers import Activation
+112 | from tensorflow.keras import optimizers
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ E402
+113 | from tensorflow.keras.callbacks import EarlyStopping, ReduceLROnPlateau
+114 | from sklearn.metrics import mean_absolute_error, mean_squared_error
+    |
+
+src/run.py:113:1: E402 Module level import not at top of file
+    |
+111 | from tensorflow.keras.layers import Activation
+112 | from tensorflow.keras import optimizers
+113 | from tensorflow.keras.callbacks import EarlyStopping, ReduceLROnPlateau
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ E402
+114 | from sklearn.metrics import mean_absolute_error, mean_squared_error
+    |
+
+src/run.py:114:1: E402 Module level import not at top of file
+    |
+112 | from tensorflow.keras import optimizers
+113 | from tensorflow.keras.callbacks import EarlyStopping, ReduceLROnPlateau
+114 | from sklearn.metrics import mean_absolute_error, mean_squared_error
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ E402
+    |
+
+src/run.py:189:1: F821 Undefined name `get_ipython`
+    |
+189 | get_ipython().run_cell_magic('time', '', 'model.fit(X_train, y_train, verbose=2, validation_data=(X_val, y_val), epochs=3000, batch_size=32, callbacks=[es])\n')
+    | ^^^^^^^^^^^ F821
+    |
+
+src/run.py:195:20: F821 Undefined name `X_test`
+    |
+195 | pred=model.predict(X_test)
+    |                    ^^^^^^ F821
+196 | print(mean_absolute_error(y_test,pred))
+    |
+
+src/run.py:196:27: F821 Undefined name `y_test`
+    |
+195 | pred=model.predict(X_test)
+196 | print(mean_absolute_error(y_test,pred))
+    |                           ^^^^^^ F821
+    |
+
+src/run.py:210:1: E402 Module level import not at top of file
+    |
+210 | import os
+    | ^^^^^^^^^ E402
+211 | f=open('AI-SinglePropertyPrediction-formula_energy-ssub-test-mae.csv','w')
+212 | f.write('id,target,prediction\n')
+    |
+
+src/run.py:213:27: F821 Undefined name `y_test`
+    |
+211 | f=open('AI-SinglePropertyPrediction-formula_energy-ssub-test-mae.csv','w')
+212 | f.write('id,target,prediction\n')
+213 | for i,j,k in zip(test_ids,y_test,pred):
+    |                           ^^^^^^ F821
+214 |     line=str(i)+','+str(j)+','+str(k[0])+'\n'
+215 |     f.write(line)
+    |
+
+src/run.py:228:1: E402 Module level import not at top of file
+    |
+228 | from jarvis.db.figshare import  get_request_data
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ E402
+229 | import pandas as pd
+230 | dat = get_request_data(js_tag="supercon_chem.json",url="https://figshare.com/ndownloader/files/40719260")
+    |
+
+src/run.py:229:1: E402 Module level import not at top of file
+    |
+228 | from jarvis.db.figshare import  get_request_data
+229 | import pandas as pd
+    | ^^^^^^^^^^^^^^^^^^^ E402
+230 | dat = get_request_data(js_tag="supercon_chem.json",url="https://figshare.com/ndownloader/files/40719260")
+231 | #http://supercon.nims.go.jp/index_en.html
+    |
+
+src/run.py:246:1: E401 [*] Multiple imports on one line
+    |
+246 | import json,zipfile
+    | ^^^^^^^^^^^^^^^^^^^ E401
+247 | import numpy as np
+248 | path = "../../benchmarks/AI/SinglePropertyPrediction/supercon_chem_Tc.json.zip"
+    |
+    = help: Split imports
+
+src/run.py:246:1: E402 Module level import not at top of file
+    |
+246 | import json,zipfile
+    | ^^^^^^^^^^^^^^^^^^^ E402
+247 | import numpy as np
+248 | path = "../../benchmarks/AI/SinglePropertyPrediction/supercon_chem_Tc.json.zip"
+    |
+
+src/run.py:247:1: E402 Module level import not at top of file
+    |
+246 | import json,zipfile
+247 | import numpy as np
+    | ^^^^^^^^^^^^^^^^^^ E402
+248 | path = "../../benchmarks/AI/SinglePropertyPrediction/supercon_chem_Tc.json.zip"
+249 | js_tag = "supercon_chem_Tc.json"
+    |
+
+src/run.py:260:1: E402 Module level import not at top of file
+    |
+260 | from jarvis.ai.descriptors.elemental import get_element_fraction_desc
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ E402
+261 | from jarvis.ai.descriptors.cfid import CFID,get_chem_only_descriptors
+262 | from tqdm import tqdm
+    |
+
+src/run.py:261:1: E402 Module level import not at top of file
+    |
+260 | from jarvis.ai.descriptors.elemental import get_element_fraction_desc
+261 | from jarvis.ai.descriptors.cfid import CFID,get_chem_only_descriptors
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ E402
+262 | from tqdm import tqdm
+263 | import numpy as np
+    |
+
+src/run.py:262:1: E402 Module level import not at top of file
+    |
+260 | from jarvis.ai.descriptors.elemental import get_element_fraction_desc
+261 | from jarvis.ai.descriptors.cfid import CFID,get_chem_only_descriptors
+262 | from tqdm import tqdm
+    | ^^^^^^^^^^^^^^^^^^^^^ E402
+263 | import numpy as np
+264 | from sklearn.model_selection import train_test_split
+    |
+
+src/run.py:263:1: E402 Module level import not at top of file
+    |
+261 | from jarvis.ai.descriptors.cfid import CFID,get_chem_only_descriptors
+262 | from tqdm import tqdm
+263 | import numpy as np
+    | ^^^^^^^^^^^^^^^^^^ E402
+264 | from sklearn.model_selection import train_test_split
+265 | import lightgbm as lgb
+    |
+
+src/run.py:264:1: E402 Module level import not at top of file
+    |
+262 | from tqdm import tqdm
+263 | import numpy as np
+264 | from sklearn.model_selection import train_test_split
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ E402
+265 | import lightgbm as lgb
+266 | from sklearn.metrics import mean_absolute_error
+    |
+
+src/run.py:265:1: E402 Module level import not at top of file
+    |
+263 | import numpy as np
+264 | from sklearn.model_selection import train_test_split
+265 | import lightgbm as lgb
+    | ^^^^^^^^^^^^^^^^^^^^^^ E402
+266 | from sklearn.metrics import mean_absolute_error
+    |
+
+src/run.py:266:1: E402 Module level import not at top of file
+    |
+264 | from sklearn.model_selection import train_test_split
+265 | import lightgbm as lgb
+266 | from sklearn.metrics import mean_absolute_error
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ E402
+267 |
+268 | lgbm = lgb.LGBMRegressor(
+    |
+
+src/run.py:316:1: E402 Module level import not at top of file
+    |
+316 | import numpy as np
+    | ^^^^^^^^^^^^^^^^^^ E402
+317 | np.random.seed(1234567)
+318 | import tensorflow as tf
+    |
+
+src/run.py:318:1: E402 Module level import not at top of file
+    |
+316 | import numpy as np
+317 | np.random.seed(1234567)
+318 | import tensorflow as tf
+    | ^^^^^^^^^^^^^^^^^^^^^^^ E402
+319 | tf.random.set_seed(1234567)
+320 | import random
+    |
+
+src/run.py:320:1: E402 Module level import not at top of file
+    |
+318 | import tensorflow as tf
+319 | tf.random.set_seed(1234567)
+320 | import random
+    | ^^^^^^^^^^^^^ E402
+321 | random.seed(1234567)
+    |
+
+src/run.py:323:1: E402 Module level import not at top of file
+    |
+321 | random.seed(1234567)
+322 |
+323 | from tensorflow.keras.models import Sequential
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ E402
+324 | from tensorflow.keras.layers import Dense, LeakyReLU
+325 | from tensorflow.keras.layers import Dropout
+    |
+
+src/run.py:323:37: F811 [*] Redefinition of unused `Sequential` from line 106
+    |
+321 | random.seed(1234567)
+322 |
+323 | from tensorflow.keras.models import Sequential
+    |                                     ^^^^^^^^^^ F811
+324 | from tensorflow.keras.layers import Dense, LeakyReLU
+325 | from tensorflow.keras.layers import Dropout
+    |
+    = help: Remove definition: `Sequential`
+
+src/run.py:324:1: E402 Module level import not at top of file
+    |
+323 | from tensorflow.keras.models import Sequential
+324 | from tensorflow.keras.layers import Dense, LeakyReLU
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ E402
+325 | from tensorflow.keras.layers import Dropout
+326 | from tensorflow.keras.models import Model
+    |
+
+src/run.py:324:44: F811 [*] Redefinition of unused `LeakyReLU` from line 107
+    |
+323 | from tensorflow.keras.models import Sequential
+324 | from tensorflow.keras.layers import Dense, LeakyReLU
+    |                                            ^^^^^^^^^ F811
+325 | from tensorflow.keras.layers import Dropout
+326 | from tensorflow.keras.models import Model
+    |
+    = help: Remove definition: `LeakyReLU`
+
+src/run.py:325:1: E402 Module level import not at top of file
+    |
+323 | from tensorflow.keras.models import Sequential
+324 | from tensorflow.keras.layers import Dense, LeakyReLU
+325 | from tensorflow.keras.layers import Dropout
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ E402
+326 | from tensorflow.keras.models import Model
+327 | from tensorflow.keras.layers import Input
+    |
+
+src/run.py:326:1: E402 Module level import not at top of file
+    |
+324 | from tensorflow.keras.layers import Dense, LeakyReLU
+325 | from tensorflow.keras.layers import Dropout
+326 | from tensorflow.keras.models import Model
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ E402
+327 | from tensorflow.keras.layers import Input
+328 | from tensorflow.keras.layers import Activation
+    |
+
+src/run.py:327:1: E402 Module level import not at top of file
+    |
+325 | from tensorflow.keras.layers import Dropout
+326 | from tensorflow.keras.models import Model
+327 | from tensorflow.keras.layers import Input
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ E402
+328 | from tensorflow.keras.layers import Activation
+329 | from tensorflow.keras import optimizers
+    |
+
+src/run.py:328:1: E402 Module level import not at top of file
+    |
+326 | from tensorflow.keras.models import Model
+327 | from tensorflow.keras.layers import Input
+328 | from tensorflow.keras.layers import Activation
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ E402
+329 | from tensorflow.keras import optimizers
+330 | from tensorflow.keras.callbacks import EarlyStopping, ReduceLROnPlateau
+    |
+
+src/run.py:329:1: E402 Module level import not at top of file
+    |
+327 | from tensorflow.keras.layers import Input
+328 | from tensorflow.keras.layers import Activation
+329 | from tensorflow.keras import optimizers
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ E402
+330 | from tensorflow.keras.callbacks import EarlyStopping, ReduceLROnPlateau
+331 | from sklearn.metrics import mean_absolute_error, mean_squared_error
+    |
+
+src/run.py:330:1: E402 Module level import not at top of file
+    |
+328 | from tensorflow.keras.layers import Activation
+329 | from tensorflow.keras import optimizers
+330 | from tensorflow.keras.callbacks import EarlyStopping, ReduceLROnPlateau
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ E402
+331 | from sklearn.metrics import mean_absolute_error, mean_squared_error
+332 | #Network from "ElemNet: Deep Learning the Chemistry of Materials From Only Elemental Composition"
+    |
+
+src/run.py:330:55: F811 [*] Redefinition of unused `ReduceLROnPlateau` from line 113
+    |
+328 | from tensorflow.keras.layers import Activation
+329 | from tensorflow.keras import optimizers
+330 | from tensorflow.keras.callbacks import EarlyStopping, ReduceLROnPlateau
+    |                                                       ^^^^^^^^^^^^^^^^^ F811
+331 | from sklearn.metrics import mean_absolute_error, mean_squared_error
+332 | #Network from "ElemNet: Deep Learning the Chemistry of Materials From Only Elemental Composition"
+    |
+    = help: Remove definition: `ReduceLROnPlateau`
+
+src/run.py:331:1: E402 Module level import not at top of file
+    |
+329 | from tensorflow.keras import optimizers
+330 | from tensorflow.keras.callbacks import EarlyStopping, ReduceLROnPlateau
+331 | from sklearn.metrics import mean_absolute_error, mean_squared_error
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ E402
+332 | #Network from "ElemNet: Deep Learning the Chemistry of Materials From Only Elemental Composition"
+333 | #Link to paper: https://www.nature.com/articles/s41598-018-35934-y
+    |
+
+src/run.py:331:50: F811 [*] Redefinition of unused `mean_squared_error` from line 114
+    |
+329 | from tensorflow.keras import optimizers
+330 | from tensorflow.keras.callbacks import EarlyStopping, ReduceLROnPlateau
+331 | from sklearn.metrics import mean_absolute_error, mean_squared_error
+    |                                                  ^^^^^^^^^^^^^^^^^^ F811
+332 | #Network from "ElemNet: Deep Learning the Chemistry of Materials From Only Elemental Composition"
+333 | #Link to paper: https://www.nature.com/articles/s41598-018-35934-y
+    |
+    = help: Remove definition: `mean_squared_error`
+
+src/run.py:401:1: F821 Undefined name `get_ipython`
+    |
+401 | get_ipython().run_cell_magic('time', '', 'model.fit(X_train, y_train, verbose=2, validation_data=(X_val, y_val), epochs=3000, batch_size=32, callbacks=[es])\n')
+    | ^^^^^^^^^^^ F821
+    |
+
+src/run.py:414:1: E402 Module level import not at top of file
+    |
+414 | import os
+    | ^^^^^^^^^ E402
+415 | f=open('AI-SinglePropertyPrediction-Tc-supercon_chem-test-mae.csv','w')
+416 | f.write('id,target,prediction\n')
+    |
+
+src/run.py:432:1: E401 [*] Multiple imports on one line
+    |
+432 | import json,zipfile
+    | ^^^^^^^^^^^^^^^^^^^ E401
+433 | import numpy as np
+434 | from jarvis.db.figshare import  get_request_data
+    |
+    = help: Split imports
+
+src/run.py:432:1: E402 Module level import not at top of file
+    |
+432 | import json,zipfile
+    | ^^^^^^^^^^^^^^^^^^^ E402
+433 | import numpy as np
+434 | from jarvis.db.figshare import  get_request_data
+    |
+
+src/run.py:433:1: E402 Module level import not at top of file
+    |
+432 | import json,zipfile
+433 | import numpy as np
+    | ^^^^^^^^^^^^^^^^^^ E402
+434 | from jarvis.db.figshare import  get_request_data
+435 | import pandas as pd
+    |
+
+src/run.py:434:1: E402 Module level import not at top of file
+    |
+432 | import json,zipfile
+433 | import numpy as np
+434 | from jarvis.db.figshare import  get_request_data
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ E402
+435 | import pandas as pd
+436 | dat = get_request_data(js_tag="mag2d_chem.json",url="https://figshare.com/ndownloader/files/40720004")
+    |
+
+src/run.py:435:1: E402 Module level import not at top of file
+    |
+433 | import numpy as np
+434 | from jarvis.db.figshare import  get_request_data
+435 | import pandas as pd
+    | ^^^^^^^^^^^^^^^^^^^ E402
+436 | dat = get_request_data(js_tag="mag2d_chem.json",url="https://figshare.com/ndownloader/files/40720004")
+437 | #http://supercon.nims.go.jp/index_en.html
+    |
+
+src/run.py:459:1: E402 Module level import not at top of file
+    |
+459 | from jarvis.ai.descriptors.elemental import get_element_fraction_desc
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ E402
+460 | from jarvis.ai.descriptors.cfid import CFID,get_chem_only_descriptors
+461 | from tqdm import tqdm
+    |
+
+src/run.py:460:1: E402 Module level import not at top of file
+    |
+459 | from jarvis.ai.descriptors.elemental import get_element_fraction_desc
+460 | from jarvis.ai.descriptors.cfid import CFID,get_chem_only_descriptors
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ E402
+461 | from tqdm import tqdm
+462 | import numpy as np
+    |
+
+src/run.py:460:40: F811 [*] Redefinition of unused `CFID` from line 261
+    |
+459 | from jarvis.ai.descriptors.elemental import get_element_fraction_desc
+460 | from jarvis.ai.descriptors.cfid import CFID,get_chem_only_descriptors
+    |                                        ^^^^ F811
+461 | from tqdm import tqdm
+462 | import numpy as np
+    |
+    = help: Remove definition: `CFID`
+
+src/run.py:460:40: F401 [*] `jarvis.ai.descriptors.cfid.CFID` imported but unused
+    |
+459 | from jarvis.ai.descriptors.elemental import get_element_fraction_desc
+460 | from jarvis.ai.descriptors.cfid import CFID,get_chem_only_descriptors
+    |                                        ^^^^ F401
+461 | from tqdm import tqdm
+462 | import numpy as np
+    |
+    = help: Remove unused import
+
+src/run.py:460:45: F811 [*] Redefinition of unused `get_chem_only_descriptors` from line 261
+    |
+459 | from jarvis.ai.descriptors.elemental import get_element_fraction_desc
+460 | from jarvis.ai.descriptors.cfid import CFID,get_chem_only_descriptors
+    |                                             ^^^^^^^^^^^^^^^^^^^^^^^^^ F811
+461 | from tqdm import tqdm
+462 | import numpy as np
+    |
+    = help: Remove definition: `get_chem_only_descriptors`
+
+src/run.py:460:45: F401 [*] `jarvis.ai.descriptors.cfid.get_chem_only_descriptors` imported but unused
+    |
+459 | from jarvis.ai.descriptors.elemental import get_element_fraction_desc
+460 | from jarvis.ai.descriptors.cfid import CFID,get_chem_only_descriptors
+    |                                             ^^^^^^^^^^^^^^^^^^^^^^^^^ F401
+461 | from tqdm import tqdm
+462 | import numpy as np
+    |
+    = help: Remove unused import
+
+src/run.py:461:1: E402 Module level import not at top of file
+    |
+459 | from jarvis.ai.descriptors.elemental import get_element_fraction_desc
+460 | from jarvis.ai.descriptors.cfid import CFID,get_chem_only_descriptors
+461 | from tqdm import tqdm
+    | ^^^^^^^^^^^^^^^^^^^^^ E402
+462 | import numpy as np
+463 | from sklearn.model_selection import train_test_split
+    |
+
+src/run.py:461:18: F811 [*] Redefinition of unused `tqdm` from line 262
+    |
+459 | from jarvis.ai.descriptors.elemental import get_element_fraction_desc
+460 | from jarvis.ai.descriptors.cfid import CFID,get_chem_only_descriptors
+461 | from tqdm import tqdm
+    |                  ^^^^ F811
+462 | import numpy as np
+463 | from sklearn.model_selection import train_test_split
+    |
+    = help: Remove definition: `tqdm`
+
+src/run.py:461:18: F401 [*] `tqdm.tqdm` imported but unused
+    |
+459 | from jarvis.ai.descriptors.elemental import get_element_fraction_desc
+460 | from jarvis.ai.descriptors.cfid import CFID,get_chem_only_descriptors
+461 | from tqdm import tqdm
+    |                  ^^^^ F401
+462 | import numpy as np
+463 | from sklearn.model_selection import train_test_split
+    |
+    = help: Remove unused import: `tqdm.tqdm`
+
+src/run.py:462:1: E402 Module level import not at top of file
+    |
+460 | from jarvis.ai.descriptors.cfid import CFID,get_chem_only_descriptors
+461 | from tqdm import tqdm
+462 | import numpy as np
+    | ^^^^^^^^^^^^^^^^^^ E402
+463 | from sklearn.model_selection import train_test_split
+464 | import lightgbm as lgb
+    |
+
+src/run.py:463:1: E402 Module level import not at top of file
+    |
+461 | from tqdm import tqdm
+462 | import numpy as np
+463 | from sklearn.model_selection import train_test_split
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ E402
+464 | import lightgbm as lgb
+465 | from sklearn.metrics import mean_absolute_error
+    |
+
+src/run.py:463:37: F811 [*] Redefinition of unused `train_test_split` from line 264
+    |
+461 | from tqdm import tqdm
+462 | import numpy as np
+463 | from sklearn.model_selection import train_test_split
+    |                                     ^^^^^^^^^^^^^^^^ F811
+464 | import lightgbm as lgb
+465 | from sklearn.metrics import mean_absolute_error
+    |
+    = help: Remove definition: `train_test_split`
+
+src/run.py:463:37: F401 [*] `sklearn.model_selection.train_test_split` imported but unused
+    |
+461 | from tqdm import tqdm
+462 | import numpy as np
+463 | from sklearn.model_selection import train_test_split
+    |                                     ^^^^^^^^^^^^^^^^ F401
+464 | import lightgbm as lgb
+465 | from sklearn.metrics import mean_absolute_error
+    |
+    = help: Remove unused import: `sklearn.model_selection.train_test_split`
+
+src/run.py:464:1: E402 Module level import not at top of file
+    |
+462 | import numpy as np
+463 | from sklearn.model_selection import train_test_split
+464 | import lightgbm as lgb
+    | ^^^^^^^^^^^^^^^^^^^^^^ E402
+465 | from sklearn.metrics import mean_absolute_error
+    |
+
+src/run.py:465:1: E402 Module level import not at top of file
+    |
+463 | from sklearn.model_selection import train_test_split
+464 | import lightgbm as lgb
+465 | from sklearn.metrics import mean_absolute_error
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ E402
+466 |
+467 | lgbm = lgb.LGBMRegressor(
+    |
+
+src/run.py:515:1: E402 Module level import not at top of file
+    |
+515 | import numpy as np
+    | ^^^^^^^^^^^^^^^^^^ E402
+516 | np.random.seed(1234567)
+517 | import tensorflow as tf
+    |
+
+src/run.py:517:1: E402 Module level import not at top of file
+    |
+515 | import numpy as np
+516 | np.random.seed(1234567)
+517 | import tensorflow as tf
+    | ^^^^^^^^^^^^^^^^^^^^^^^ E402
+518 | tf.random.set_seed(1234567)
+519 | import random
+    |
+
+src/run.py:519:1: E402 Module level import not at top of file
+    |
+517 | import tensorflow as tf
+518 | tf.random.set_seed(1234567)
+519 | import random
+    | ^^^^^^^^^^^^^ E402
+520 | random.seed(1234567)
+    |
+
+src/run.py:522:1: E402 Module level import not at top of file
+    |
+520 | random.seed(1234567)
+521 |
+522 | from tensorflow.keras.models import Sequential
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ E402
+523 | from tensorflow.keras.layers import Dense, LeakyReLU
+524 | from tensorflow.keras.layers import Dropout
+    |
+
+src/run.py:522:37: F811 [*] Redefinition of unused `Sequential` from line 323
+    |
+520 | random.seed(1234567)
+521 |
+522 | from tensorflow.keras.models import Sequential
+    |                                     ^^^^^^^^^^ F811
+523 | from tensorflow.keras.layers import Dense, LeakyReLU
+524 | from tensorflow.keras.layers import Dropout
+    |
+    = help: Remove definition: `Sequential`
+
+src/run.py:522:37: F401 [*] `tensorflow.keras.models.Sequential` imported but unused
+    |
+520 | random.seed(1234567)
+521 |
+522 | from tensorflow.keras.models import Sequential
+    |                                     ^^^^^^^^^^ F401
+523 | from tensorflow.keras.layers import Dense, LeakyReLU
+524 | from tensorflow.keras.layers import Dropout
+    |
+    = help: Remove unused import: `tensorflow.keras.models.Sequential`
+
+src/run.py:523:1: E402 Module level import not at top of file
+    |
+522 | from tensorflow.keras.models import Sequential
+523 | from tensorflow.keras.layers import Dense, LeakyReLU
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ E402
+524 | from tensorflow.keras.layers import Dropout
+525 | from tensorflow.keras.models import Model
+    |
+
+src/run.py:523:44: F811 [*] Redefinition of unused `LeakyReLU` from line 324
+    |
+522 | from tensorflow.keras.models import Sequential
+523 | from tensorflow.keras.layers import Dense, LeakyReLU
+    |                                            ^^^^^^^^^ F811
+524 | from tensorflow.keras.layers import Dropout
+525 | from tensorflow.keras.models import Model
+    |
+    = help: Remove definition: `LeakyReLU`
+
+src/run.py:523:44: F401 [*] `tensorflow.keras.layers.LeakyReLU` imported but unused
+    |
+522 | from tensorflow.keras.models import Sequential
+523 | from tensorflow.keras.layers import Dense, LeakyReLU
+    |                                            ^^^^^^^^^ F401
+524 | from tensorflow.keras.layers import Dropout
+525 | from tensorflow.keras.models import Model
+    |
+    = help: Remove unused import: `tensorflow.keras.layers.LeakyReLU`
+
+src/run.py:524:1: E402 Module level import not at top of file
+    |
+522 | from tensorflow.keras.models import Sequential
+523 | from tensorflow.keras.layers import Dense, LeakyReLU
+524 | from tensorflow.keras.layers import Dropout
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ E402
+525 | from tensorflow.keras.models import Model
+526 | from tensorflow.keras.layers import Input
+    |
+
+src/run.py:525:1: E402 Module level import not at top of file
+    |
+523 | from tensorflow.keras.layers import Dense, LeakyReLU
+524 | from tensorflow.keras.layers import Dropout
+525 | from tensorflow.keras.models import Model
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ E402
+526 | from tensorflow.keras.layers import Input
+527 | from tensorflow.keras.layers import Activation
+    |
+
+src/run.py:526:1: E402 Module level import not at top of file
+    |
+524 | from tensorflow.keras.layers import Dropout
+525 | from tensorflow.keras.models import Model
+526 | from tensorflow.keras.layers import Input
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ E402
+527 | from tensorflow.keras.layers import Activation
+528 | from tensorflow.keras import optimizers
+    |
+
+src/run.py:527:1: E402 Module level import not at top of file
+    |
+525 | from tensorflow.keras.models import Model
+526 | from tensorflow.keras.layers import Input
+527 | from tensorflow.keras.layers import Activation
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ E402
+528 | from tensorflow.keras import optimizers
+529 | from tensorflow.keras.callbacks import EarlyStopping, ReduceLROnPlateau
+    |
+
+src/run.py:528:1: E402 Module level import not at top of file
+    |
+526 | from tensorflow.keras.layers import Input
+527 | from tensorflow.keras.layers import Activation
+528 | from tensorflow.keras import optimizers
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ E402
+529 | from tensorflow.keras.callbacks import EarlyStopping, ReduceLROnPlateau
+530 | from sklearn.metrics import mean_absolute_error, mean_squared_error
+    |
+
+src/run.py:529:1: E402 Module level import not at top of file
+    |
+527 | from tensorflow.keras.layers import Activation
+528 | from tensorflow.keras import optimizers
+529 | from tensorflow.keras.callbacks import EarlyStopping, ReduceLROnPlateau
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ E402
+530 | from sklearn.metrics import mean_absolute_error, mean_squared_error
+531 | #Network from "ElemNet: Deep Learning the Chemistry of Materials From Only Elemental Composition"
+    |
+
+src/run.py:529:55: F811 [*] Redefinition of unused `ReduceLROnPlateau` from line 330
+    |
+527 | from tensorflow.keras.layers import Activation
+528 | from tensorflow.keras import optimizers
+529 | from tensorflow.keras.callbacks import EarlyStopping, ReduceLROnPlateau
+    |                                                       ^^^^^^^^^^^^^^^^^ F811
+530 | from sklearn.metrics import mean_absolute_error, mean_squared_error
+531 | #Network from "ElemNet: Deep Learning the Chemistry of Materials From Only Elemental Composition"
+    |
+    = help: Remove definition: `ReduceLROnPlateau`
+
+src/run.py:529:55: F401 [*] `tensorflow.keras.callbacks.ReduceLROnPlateau` imported but unused
+    |
+527 | from tensorflow.keras.layers import Activation
+528 | from tensorflow.keras import optimizers
+529 | from tensorflow.keras.callbacks import EarlyStopping, ReduceLROnPlateau
+    |                                                       ^^^^^^^^^^^^^^^^^ F401
+530 | from sklearn.metrics import mean_absolute_error, mean_squared_error
+531 | #Network from "ElemNet: Deep Learning the Chemistry of Materials From Only Elemental Composition"
+    |
+    = help: Remove unused import: `tensorflow.keras.callbacks.ReduceLROnPlateau`
+
+src/run.py:530:1: E402 Module level import not at top of file
+    |
+528 | from tensorflow.keras import optimizers
+529 | from tensorflow.keras.callbacks import EarlyStopping, ReduceLROnPlateau
+530 | from sklearn.metrics import mean_absolute_error, mean_squared_error
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ E402
+531 | #Network from "ElemNet: Deep Learning the Chemistry of Materials From Only Elemental Composition"
+532 | #Link to paper: https://www.nature.com/articles/s41598-018-35934-y
+    |
+
+src/run.py:530:50: F811 [*] Redefinition of unused `mean_squared_error` from line 331
+    |
+528 | from tensorflow.keras import optimizers
+529 | from tensorflow.keras.callbacks import EarlyStopping, ReduceLROnPlateau
+530 | from sklearn.metrics import mean_absolute_error, mean_squared_error
+    |                                                  ^^^^^^^^^^^^^^^^^^ F811
+531 | #Network from "ElemNet: Deep Learning the Chemistry of Materials From Only Elemental Composition"
+532 | #Link to paper: https://www.nature.com/articles/s41598-018-35934-y
+    |
+    = help: Remove definition: `mean_squared_error`
+
+src/run.py:530:50: F401 [*] `sklearn.metrics.mean_squared_error` imported but unused
+    |
+528 | from tensorflow.keras import optimizers
+529 | from tensorflow.keras.callbacks import EarlyStopping, ReduceLROnPlateau
+530 | from sklearn.metrics import mean_absolute_error, mean_squared_error
+    |                                                  ^^^^^^^^^^^^^^^^^^ F401
+531 | #Network from "ElemNet: Deep Learning the Chemistry of Materials From Only Elemental Composition"
+532 | #Link to paper: https://www.nature.com/articles/s41598-018-35934-y
+    |
+    = help: Remove unused import: `sklearn.metrics.mean_squared_error`
+
+src/run.py:600:1: F821 Undefined name `get_ipython`
+    |
+600 | get_ipython().run_cell_magic('time', '', 'model.fit(X_train, y_train, verbose=2, validation_data=(X_val, y_val), epochs=3000, batch_size=32, callbacks=[es])\n')
+    | ^^^^^^^^^^^ F821
+    |
+
+src/run.py:613:1: E402 Module level import not at top of file
+    |
+613 | import os
+    | ^^^^^^^^^ E402
+614 | f=open('AI-SinglePropertyPrediction-magnetic_moment-mag2d_chem-test-mae.csv','w')
+615 | f.write('id,target,prediction\n')
+    |
+
+Found 100 errors.
+[*] 23 fixable with the `--fix` option.
+:end:
