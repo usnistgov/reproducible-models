@@ -1,0 +1,13 @@
+[build-system]
+requires = [ "setuptools" ]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tools"
+description = "tools made for reprod_ml_exp"
+version = "0.1.0"
+dependencies = []
+requires-python = ">=3.8"
+
+[project.scripts]
+module-list = "tools.find_modules:main"

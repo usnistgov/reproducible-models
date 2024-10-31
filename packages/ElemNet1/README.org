@@ -6,7 +6,8 @@ environments, training, and inference. As I am confused by the licensing
 situation around distributing modified ElemNet code from jarvis_leaderboard this repository should not be made public until that is made more clear.
 
 * Step 1: Getting it to run at all
-We need a list of dependencies.
+
+** We need a list of dependencies.
 
 metadata.json lists the following:
 #+begin_src json
