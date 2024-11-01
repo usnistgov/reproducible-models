@@ -109,8 +109,84 @@ import os
 
 
 We will need a reasonable way of coming up with a decent guess automatically.
-[[https://docs.python.org/3/library/modulefinder.html][python modulefinder]] could be used if needed.
+[[https://docs.python.org/3/library/modulefinder.html][python modulefinder]] could be used.
 
+Developed a quick and dirty script in this repo
+=nix build #.tools=
+then you can run
+=./result/bin/module-list /path/to/run.py=
+
+Still needs some manual intervention or it will add unneeded dependencies.
+
+Running it I get the following:
+  "numpy",
+  "lightgbm",
+  "pandas",
+  "tqdm",
+  "jarvis",
+  "tensorflow",
+  "sklearn",
+
+
+** preparing the env
+=nix run .#ElemNet1.lock=
+
+lol, upon trying to resolve the dependencies I get:
+
+#+begin_example
+⠋ 0:00:00 Resolve for environment (>=3.8) None
+INFO: Using uv is experimental and might break due to uv updates.
+Using CPython 3.12.6 interpreter at: /nix/store/wfbjq35kxs6x83c3ncpfxdyl5gbhd
+x4h-python3-3.12.6/bin/python
+⠸ jarvis==0.1.9
+  × Failed to download and build `sklearn==0.0.post12`
+  ╰─▶ Build backend failed to determine requirements with `build_wheel()`
+      (exit status: 1)
+
+      [stderr]
+      The 'sklearn' PyPI package is deprecated, use 'scikit-learn'
+      rather than 'sklearn' for pip commands.
+
+      Here is how to fix this error in the main use cases:
+      - use 'pip install scikit-learn' rather than 'pip install sklearn'
+      - replace 'sklearn' by 'scikit-learn' in your pip requirements files
+        (requirements.txt, setup.py, setup.cfg, Pipfile, etc ...)
+      - if the 'sklearn' package is used by one of your dependencies,
+        it would be great if you take some time to track which package uses
+        'sklearn' instead of 'scikit-learn' and report it to their issue
+      tracker
+      - as a last resort, set the environment variable
+        SKLEARN_ALLOW_DEPRECATED_SKLEARN_PACKAGE_INSTALL=True to avoid
+      this error
+
+      More information is available at
+      https://github.com/scikit-learn/sklearn-pypi-package
+
+  help: `sklearn` is often confused for `scikit-learn` Did you mean to
+        install `scikit-learn` instead?
+⠧ 0:00:00 Resolve for environment (>=3.8) None
+See /home/jrb26/.local/state/pdm/log/pdm-lock-u3z04gwg.log for detailed debug
+log.
+[CalledProcessError]: Command
+'['/nix/store/s26pzv4dvc6vlkr7aazi58kvrm57k69n-uv-0.4.25/bin/uv', 'lock',
+'-p',
+'/nix/store/wfbjq35kxs6x83c3ncpfxdyl5gbhdx4h-python3-3.12.6/bin/python',
+'--index-url', 'https://pypi.org/simple',
+'--index-strategy=unsafe-best-match']' returned non-zero exit status 1.
+WARNING: Add '-v' to see the detailed traceback
+#+end_example
+
+Annoying, but also totally the point of this exercise.
+Also dream2nix has a nice way of handling this with the module system. Nice.
+
+Again try =nix run .#ElemNet1.lock=
+*remember to add pdm.lock to git*: it won't build the env without it
+then I run
+=nix develop .#ElemNet1=
+
+ah, tensorflow issues, of course
+
+** other info
 #+begin_src sh :results drawer
 nix run nixpkgs#ruff check
 #+end_src
