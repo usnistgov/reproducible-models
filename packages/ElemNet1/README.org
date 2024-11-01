@@ -123,7 +123,8 @@ Running it I get the following:
   "lightgbm",
   "pandas",
   "tqdm",
-  "jarvis",
+  +"jarvis",+
+  "jarvis-tools"
   "tensorflow",
   "sklearn",
 
@@ -185,6 +186,13 @@ then I run
 =nix develop .#ElemNet1=
 
 ah, tensorflow issues, of course
+I got it to build at least.
+
+** does it run?
+
+new problem I didn't know: in pypi "jarvis" is not Kamal's "jarvis", we actually want "jarvis-tools"
+
+Oh no. Jarvis wants to do a naughty thing and mutate files in its installed path. wut?
 
 ** other info
 #+begin_src sh :results drawer
