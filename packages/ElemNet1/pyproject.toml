@@ -13,7 +13,8 @@ dependencies = [
   "tqdm",
   "jarvis-tools",
   "tensorflow",
-  "sklearn"
+  "sklearn",
+  "ipython"
 ]
 requires-python = ">=3.8"
 

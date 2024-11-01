@@ -1,6 +1,14 @@
 #!/usr/bin/env python
 # coding: utf-8
 
+import os
+from IPython import get_ipython
+TEST_RUN = True # epochs=3 (stupid ipython thing)
+XDG_CACHE_DIR = os.environ.get("XDG_CACHE_HOME", os.path.expanduser("~/.cache"))
+JARVIS_STORE_DIR = os.path.join(XDG_CACHE_DIR, "jarvis-tools")
+if not os.path.exists(JARVIS_STORE_DIR):
+    os.makedirs(JARVIS_STORE_DIR)
+
 # # ElemNet training
 
 # # 1. SSUB
@@ -10,7 +18,8 @@
 
 #https://github.com/wolverton-research-group/qmpy/blob/master/qmpy/data/thermodata/ssub.dat
 from jarvis.db.figshare import  get_request_data
-dat = get_request_data(js_tag="ssub.json",url="https://figshare.com/ndownloader/files/40084921")
+dat = get_request_data(js_tag="ssub.json",url="https://figshare.com/ndownloader/files/40084921",
+                       store_dir=JARVIS_STORE_DIR)
 
 
 # In[2]:
@@ -186,7 +195,10 @@ es = EarlyStopping(monitor='val_loss', mode='min', verbose=1, patience=100, rest
 # In[15]:
 
 
-get_ipython().run_cell_magic('time', '', 'model.fit(X_train, y_train, verbose=2, validation_data=(X_val, y_val), epochs=3000, batch_size=32, callbacks=[es])\n')
+if TEST_RUN:
+    get_ipython().run_cell_magic('time', '', 'model.fit(X_train, y_train, verbose=2, validation_data=(X_val, y_val), epochs=3, batch_size=32, callbacks=[es])\n')
+else:
+    get_ipython().run_cell_magic('time', '', 'model.fit(X_train, y_train, verbose=2, validation_data=(X_val, y_val), epochs=3000, batch_size=32, callbacks=[es])\n')
 
 
 # In[16]:
@@ -227,7 +239,8 @@ os.system(cmd)
 
 from jarvis.db.figshare import  get_request_data
 import pandas as pd
-dat = get_request_data(js_tag="supercon_chem.json",url="https://figshare.com/ndownloader/files/40719260")
+dat = get_request_data(js_tag="supercon_chem.json",url="https://figshare.com/ndownloader/files/40719260",
+                       store_dir=JARVIS_STORE_DIR)
 #http://supercon.nims.go.jp/index_en.html
 #https://github.com/vstanev1/Supercon
 
@@ -398,7 +411,10 @@ es = EarlyStopping(monitor='val_loss', mode='min', verbose=1, patience=100, rest
 # In[25]:
 
 
-get_ipython().run_cell_magic('time', '', 'model.fit(X_train, y_train, verbose=2, validation_data=(X_val, y_val), epochs=3000, batch_size=32, callbacks=[es])\n')
+if TEST_RUN:
+    get_ipython().run_cell_magic('time', '', 'model.fit(X_train, y_train, verbose=2, validation_data=(X_val, y_val), epochs=3, batch_size=32, callbacks=[es])\n')
+else:
+    get_ipython().run_cell_magic('time', '', 'model.fit(X_train, y_train, verbose=2, validation_data=(X_val, y_val), epochs=3000, batch_size=32, callbacks=[es])\n')
 
 
 # In[26]:
@@ -433,7 +449,8 @@ import json,zipfile
 import numpy as np
 from jarvis.db.figshare import  get_request_data
 import pandas as pd
-dat = get_request_data(js_tag="mag2d_chem.json",url="https://figshare.com/ndownloader/files/40720004")
+dat = get_request_data(js_tag="mag2d_chem.json",url="https://figshare.com/ndownloader/files/40720004",
+                       store_dir=JARVIS_STORE_DIR)
 #http://supercon.nims.go.jp/index_en.html
 #https://github.com/vstanev1/Supercon
 
@@ -597,7 +614,10 @@ es = EarlyStopping(monitor='val_loss', mode='min', verbose=1, patience=100, rest
 # In[35]:
 
 
-get_ipython().run_cell_magic('time', '', 'model.fit(X_train, y_train, verbose=2, validation_data=(X_val, y_val), epochs=3000, batch_size=32, callbacks=[es])\n')
+if TEST_RUN:
+    get_ipython().run_cell_magic('time', '', 'model.fit(X_train, y_train, verbose=2, validation_data=(X_val, y_val), epochs=3, batch_size=32, callbacks=[es])\n')
+else:
+    get_ipython().run_cell_magic('time', '', 'model.fit(X_train, y_train, verbose=2, validation_data=(X_val, y_val), epochs=3000, batch_size=32, callbacks=[es])\n')
 
 
 # In[ ]:

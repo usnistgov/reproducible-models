@@ -33,16 +33,16 @@
         packagesDir = ./packages;
         packageSets.nixpkgs = nixpkgs.legacyPackages.${system};
       });
-    # TODO: how to handle dev shells for each
-    #devShells = eachSystem (system: {
-    #  default = nixpkgs.legacyPackages.${system}.mkShell {
-    #    # inherit from the dream2nix generated dev shel
-    #    inputsFrom = [self.packages.${system}.hello.devShell]; # won't actually work with hello
-    #    # add extra packages
-    #    packages = [
-    #      nixpkgs.legacyPackages.${system}.cowsay
-    #    ];
-    #  };
-    #});
+    # TODO: how to handle dev shells for each package
+    devShells = eachSystem (system: {
+      default = nixpkgs.legacyPackages.${system}.mkShell {
+        # inherit from the dream2nix generated dev shel
+        inputsFrom = [self.packages.${system}.ElemNet1.devShell];
+        # add extra packages
+        packages = [
+          self.packages.${system}.ElemNet1.config.deps.python.pkgs.ipython
+        ];
+      };
+    });
   };
 }

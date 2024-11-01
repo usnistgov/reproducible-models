@@ -195,6 +195,9 @@ new problem I didn't know: in pypi "jarvis" is not Kamal's "jarvis", we actually
 
 Oh no. Jarvis wants to do a naughty thing and mutate files in its installed path. wut?
 
+somewhat easy to fix I guess.
+It also seems like everything is set up to run in jarvis-leaderboard git repo
+
 ** other info
 #+begin_src sh :results drawer
 nix run nixpkgs#ruff check
