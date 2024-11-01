@@ -198,6 +198,16 @@ Oh no. Jarvis wants to do a naughty thing and mutate files in its installed path
 somewhat easy to fix I guess.
 It also seems like everything is set up to run in jarvis-leaderboard git repo
 
+Fine I make my env in this repo, but copy the run script over and use on a new branch of jarvis_leaderboard.
+
+Hmmmmm, it needs ipython, unless I want to manually unpack the magic crap.
+
+Did in default devShell for now.
+
+Also edited it to have a test run flag with only 3 epochs for each fit.
+
+Nice, it runs.
+
 ** other info
 #+begin_src sh :results drawer
 nix run nixpkgs#ruff check
