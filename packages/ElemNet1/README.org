@@ -179,6 +179,7 @@ WARNING: Add '-v' to see the detailed traceback
 
 Annoying, but also totally the point of this exercise.
 Also dream2nix has a nice way of handling this with the module system. Nice.
+Pretty sure I could change the name in pyproject, but let's go with this.
 
 Again try =nix run .#ElemNet1.lock=
 *remember to add pdm.lock to git*: it won't build the env without it
