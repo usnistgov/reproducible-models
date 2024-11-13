@@ -1157,3 +1157,19 @@ src/run.py:613:1: E402 Module level import not at top of file
 Found 100 errors.
 [*] 23 fixable with the `--fix` option.
 :end:
+
+
+* Step 2: Reproducible Env: Does it run elsewhere?
+
+  - [X] Ubuntu laptop
+  - [X] NixOS laptop
+  - [ ] Cluster (CPU)
+  - [ ] Cluster (GPU)
+
+* Step 3: Are results the same?
+** do we need to seed any calls to rand?
+** hash results?
+
+* Step 4: Reproducible Results
+** nix derivation of trained model?
+Do we get same nar hash?
