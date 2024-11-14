@@ -1159,6 +1159,53 @@ Found 100 errors.
 :end:
 
 
+* Step 1.5: cleanup/planning
+We should be settling on a mostly automatic way to do this sort of thing for essentially any model in jarvis leaderboard. We then need to make some decisions about how to organize things.
+
+** License issues?
+main reason I bring up is because we may also want to modify user submitted scripts
+** Modification of the user submitted "run.sh/run.py" scripts.
+*** reasons needed
+While we should avoid this as much as possible depending on the case it ranges from absolutely necessary to just being a cleaner way to do certain things.
+**** user script doesn't run as is
+one reason this could happen is that they did everything in an ipython notebook
+and use magic commands requiring imports from ipython modules
+
+another possibility is that dependencies used have updated with api breaking changes and we have no good way to know what version the user ran
+**** we want to test if it runs quickly by changing some parameter
+e.g. only train for 2 epochs instead of 1000
+
+**** data / file management
+if the script references some relative paths for obtaining/storing data
+we should either ensure those are in the same repo as the environment
+or have some other means of doing this
+
+*** how to achieve
+
+Some things can be avoided if we use a version of jarvis tools which doesn't write to the location of the python lib.
+Others may be unavoidable.
+
+some options:
+- just change it in place in leaderboard? (licensing and other issues, e.g. misrepresenting author?)
+- keep a modified version elsewhere? (current bad approach)
+- use diff files and [[https://drakerossman.com/blog/how-to-patch-a-package-source-on-nixos][nix tooling]] to patch it? (probably the "right" thing)
+- python monkeypatching + eval (a terrible idea)
+
+
+** repo structure and data / file management
+Ideally I'd like to handle input data as a "dependency" of the script.
+
+If we decide to make arbitrary changes to user submitted code then this can be
+very flexible at the expense of more patching.
+
+It seems most user scripts use relative paths from their location in the leaderboard-environment repo.
+So we either recreate/preserve that structure or have standard patches for those sorts of things.
+
+What to do if a code downloads something from the internet?
+        patch it to not?
+        evil: run in an environment with fake dns and local server?
+
+
 * Step 2: Reproducible Env: Does it run elsewhere?
 
   - [X] Ubuntu laptop
