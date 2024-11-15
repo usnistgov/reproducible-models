@@ -1,0 +1,19 @@
+#+title: Readme
+* WIP "Ladder of reproducibility"
+
+-  :: bit for bit (hashable) specification of input data
+-  :: specification of input data (e.g. training)
+
+
+- 5 :: input-hashable (e.g. a pure ) specification of executable environment (ideal case of nix/guix)
+- 4 :: hashable specification of executable environment (nix/guix lock files, container image)
+- 3 :: specification of executable environment e.g. poetry.lock files
+
+- 2 :: description of executable dependencies e.g. requirements.txt
+- 1 :: the direct code (what's written by the author)
+- 0 :: executable
+
+data - bits
+expression - data which may contain instructions for transformations of data
+environment - data which may impact the application of an expression and is not contained in the expression itself
+executable - combined expressions and environment
