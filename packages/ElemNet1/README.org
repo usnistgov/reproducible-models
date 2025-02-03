@@ -1,12 +1,11 @@
 #+title: ElemNet1
-*Disclaimer*: I did not write ElemNet, I am using what is in
+ I did not write ElemNet, I am using what is in
 [[https://github.com/usnistgov/jarvis_leaderboard/blob/68c19dd5fdd7cbe5c386696cec32f5ba1ab7b0db/jarvis_leaderboard/contributions/ElemNet1/run.py][this file from jarvis_leaderboard]]
 as a simple test case for investigating reproducible machine learning
 environments, training, and inference. As I am confused by the licensing
 situation around distributing modified ElemNet code from jarvis_leaderboard this repository should not be made public until that is made more clear.
 
 * Step 1: Getting it to run at all
-
 ** We need a list of dependencies.
 
 metadata.json lists the following:
@@ -127,7 +126,6 @@ Running it I get the following:
   "jarvis-tools"
   "tensorflow",
   "sklearn",
-
 
 ** preparing the env
 =nix run .#ElemNet1.lock=
