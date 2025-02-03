@@ -25,16 +25,11 @@
     installPhase =
       ''
       mkdir -p $out/bin
-      cat > $out/bin/reproduceElemNet1 <<EOF
+      cat > $out/bin/ElemNet1 <<EOF
       #!/bin/sh
-      ${config.public.pyEnv}/bin/ipython ${config.deps.runElemNet1Patched}/run.py ${jarvisLeaderboard}/jarvis_leaderboard/benchmarks
+      ${config.public.pyEnv}/bin/ipython ${config.deps.runElemNet1Patched}/run.py ${jarvisLeaderboard}/jarvis_leaderboard/benchmarks "\$@"
       EOF
-      chmod +x $out/bin/reproduceElemNet1
-      cat > $out/bin/testElemNet1 <<EOF
-      #!/bin/sh
-      ${config.public.pyEnv}/bin/ipython ${config.deps.runElemNet1Patched}/run.py ${jarvisLeaderboard}/jarvis_leaderboard/benchmarks TEST
-      EOF
-      chmod +x $out/bin/testElemNet1
+      chmod +x $out/bin/ElemNet1
     '';
   };
 
