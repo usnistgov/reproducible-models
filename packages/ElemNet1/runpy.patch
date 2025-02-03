@@ -2,14 +2,13 @@ diff --git a/run.py b/run.py
 index ef91a62..64bab44 100644
 --- a/run.py
 +++ b/run.py
-@@ -1,6 +1,19 @@
+@@ -1,6 +1,21 @@
  #!/usr/bin/env python
  # coding: utf-8
  
 +import sys
 +import os
 +from IPython import get_ipython
-+TEST_RUN = True # epochs=3
 +XDG_CACHE_DIR = os.environ.get("XDG_CACHE_HOME", os.path.expanduser("~/.cache"))
 +JARVIS_STORE_DIR = os.path.join(XDG_CACHE_DIR, "jarvis-tools")
 +if not os.path.exists(JARVIS_STORE_DIR):
@@ -18,7 +17,10 @@ index ef91a62..64bab44 100644
 +    BENCHMARK_DIR = os.path.abspath(sys.argv[1])
 +else:
 +    BENCHMARK_DIR = os.path.abspath("../../benchmarks") # unpatched behavior
-+
++if len(sys.argv) > 2:
++    TEST_RUN = True # epochs=3
++else:
++    TEST_RUN = False # unpatched behavior
  # # ElemNet training
  
  # # 1. SSUB
