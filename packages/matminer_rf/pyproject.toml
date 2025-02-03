@@ -1,0 +1,14 @@
+[build-system]
+requires = [ "setuptools" ]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "matminer_rf"
+description = "packaged matminer_rf"
+version = "1.0.0"
+dependencies = [
+  "matminer",
+  "jarvis_tools"
+]
+
+requires-python = ">=3.10"

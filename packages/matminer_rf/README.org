@@ -1,0 +1,26 @@
+#+title: Readme
+[[https://github.com/usnistgov/jarvis_leaderboard/tree/main/jarvis_leaderboard/contributions/matminer_rf][matminer_rf]]
+* Environment setup
+
+#+begin_src json
+{
+    "model_name": "matminer_rf",
+    "project_url": "https://www.nature.com/articles/s41524-023-01012-9;https://hackingmaterials.lbl.gov/matminer",
+    "date_submitted": "05-22-2023",
+    "author_email": "kangming.li@outlook.com",
+    "team_name": "UofT",
+    "language": "python",
+    "os": "linux",
+    "software_used": "jarvis-tools,matminer,py-xgboost-gpu",
+    "hardware_used": "Alienware Aurora Ryzen Edition Desktop, NVIDIA GeForce RTX 3080 Ti",
+    "git_url": []
+}
+#+end_src
+
+** list only matminer and jarvis-tools
+(it's not clear if py-xgboost-gpu is being used for this one)
+
+uv gives error to specify compatible python version
+
+...appears to run
+
