@@ -1,8 +1,8 @@
-# package with dependencies defined via pyproject.toml
 {
   config,
   lib,
   dream2nix,
+  jarvisLeaderboard,
   ...
 }: {
   imports = [
@@ -11,12 +11,27 @@
 
   deps = {nixpkgs, ...}: {
     python = nixpkgs.python310;
-    libtensorflow = nixpkgs.libtensorflow; # hmmm
+    runElemNet1Patched = nixpkgs.runCommand "runElemNet1Patched" {} ''
+        mkdir -p $out
+        patch -o $out/run.py ${jarvisLeaderboard}/jarvis_leaderboard/contributions/ElemNet1/run.py ${./runpy.patch}
+      '';
   };
 
   mkDerivation = {
-    src = ./src;
+    src = ./.;
+    # following is mainly needed because of the ipython magic commands
+    # though I'm also currently using it to tell the (patched) script where the benchmarks data is
+    installPhase =
+      ''
+      mkdir -p $out/bin
+      cat > $out/bin/reproduceElemNet1 <<EOF
+      #!/bin/sh
+      ${config.public.pyEnv}/bin/ipython ${config.deps.runElemNet1Patched}/run.py ${jarvisLeaderboard}/jarvis_leaderboard/benchmarks
+      EOF
+      chmod +x $out/bin/reproduceElemNet1
+    '';
   };
+
   pdm.lockfile = ./pdm.lock;
   pdm.pyproject = ./pyproject.toml;
 
@@ -28,12 +43,6 @@
 
   overrides = {
     sklearn.env.SKLEARN_ALLOW_DEPRECATED_SKLEARN_PACKAGE_INSTALL = "True";
-    tensorflow-io-gcs-filesystem = {
-      # these both build, but I'm not confident either is "correct"
-      #env.autoPatchelfIgnoreMissingDeps = ["libtensorflow_framework.so.2"];
-      mkDerivation.buildInputs = [
-        config.deps.libtensorflow
-      ];
-    };
+    tensorflow-io-gcs-filesystem.env.autoPatchelfIgnoreMissingDeps = ["libtensorflow_framework.so.2"];
   };
 }

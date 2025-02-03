@@ -36,6 +36,22 @@
         "type": "github"
       }
     },
+    "jarvisLeaderboard": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1737033282,
+        "narHash": "sha256-p5CAisMbQqtRWda59dDYuCVgXJ8f40JJFuDCdpKCAhE=",
+        "owner": "usnistgov",
+        "repo": "jarvis_leaderboard",
+        "rev": "922939aa01eae4b4d6351ffd872611a859dfb7f3",
+        "type": "github"
+      },
+      "original": {
+        "owner": "usnistgov",
+        "repo": "jarvis_leaderboard",
+        "type": "github"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1729850857,
@@ -95,6 +111,7 @@
     "root": {
       "inputs": {
         "dream2nix": "dream2nix",
+        "jarvisLeaderboard": "jarvisLeaderboard",
         "nixpkgs": [
           "dream2nix",
           "nixpkgs"

@@ -8,12 +8,17 @@
   inputs = {
     dream2nix.url = "github:nix-community/dream2nix";
     nixpkgs.follows = "dream2nix/nixpkgs";
+    jarvisLeaderboard = {
+      url = "github:usnistgov/jarvis_leaderboard";
+      flake = false;
+    };
   };
 
   outputs = {
     self,
     dream2nix,
     nixpkgs,
+    jarvisLeaderboard,
   }: let
     # A helper that helps us define the attributes below for
     # all systems we care about.
@@ -32,17 +37,7 @@
         projectRootFile = "flake.nix";
         packagesDir = ./packages;
         packageSets.nixpkgs = nixpkgs.legacyPackages.${system};
+        specialArgs.jarvisLeaderboard = jarvisLeaderboard;
       });
-    # TODO: how to handle dev shells for each package
-    devShells = eachSystem (system: {
-      default = nixpkgs.legacyPackages.${system}.mkShell {
-        # inherit from the dream2nix generated dev shel
-        inputsFrom = [self.packages.${system}.ElemNet1.devShell];
-        # add extra packages
-        packages = [
-          self.packages.${system}.ElemNet1.config.deps.python.pkgs.ipython
-        ];
-      };
-    });
   };
 }
