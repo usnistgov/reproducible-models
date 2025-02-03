@@ -1,10 +1,13 @@
 #+title: Readme
 
 Reproducing [[https://github.com/usnistgov/jarvis_leaderboard/tree/main/jarvis_leaderboard/contributions/alignn_model][alignn_model]].
+
+
 * Environment setup
 ** information in repo:
 
-timing info for results removed (entries listed, but timeing not given)
+timing info for results removed (entries listed, but timing not given)
+
 #+begin_src json
 {
     "model_name": "ALIGNN",

@@ -1,0 +1,12 @@
+[build-system]
+requires = [ "setuptools" ]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "MODEL_NAME"
+description = "packaged MODEL_NAME"
+version = "1.0.0"
+dependencies = [
+]
+
+#requires-python = ">=3.10"

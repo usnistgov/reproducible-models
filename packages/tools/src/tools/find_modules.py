@@ -30,6 +30,7 @@ def mod_deps(script_path):
     return filter(name_criteria, unique(bases))
 
 # FIXME: Find a better way! Or do things by hand
+# TODO: apply known substitutions (e.g. jarvis -> jarvis_tools)
 def are_in_file(names, script_path):
     res = set()
     to_check = set(names)

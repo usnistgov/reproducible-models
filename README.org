@@ -1,19 +1,33 @@
 #+title: Readme
-* WIP "Ladder of reproducibility"
+Nix derivations for reproducing machine learning model environments
 
--  :: bit for bit (hashable) specification of input data
--  :: specification of input data (e.g. training)
+* Usage
+
+Each model has a directory under =./packages=.
+
+- enter dev shell :: =nix develop $REPO_PATH#$MODEL=
+- run model :: =nix run $REPO_PATH#$MODEL=
 
 
-- 5 :: input-hashable (e.g. a pure ) specification of executable environment (ideal case of nix/guix)
-- 4 :: hashable specification of executable environment (nix/guix lock files, container image)
-- 3 :: specification of executable environment e.g. poetry.lock files
+* Development
+** For packaging a new model (currently just jarvis_leaderboard):
+recommended: start a new branch with the name of the model
 
-- 2 :: description of executable dependencies e.g. requirements.txt
-- 1 :: the direct code (what's written by the author)
-- 0 :: executable
+Copy template, replace MODEL_NAME with model name.
+#+begin_src sh
+MODEL=matminer_xgboost
+REPO_PATH = $(pwd)
+#TODO fill in sed or whatever commands
+#+end_src
 
-data - bits
-expression - data which may contain instructions for transformations of data
-environment - data which may impact the application of an expression and is not contained in the expression itself
-executable - combined expressions and environment
+Add dependencies to pyproject.toml
+#TODO: more fully automate using =packages.tools.find_modules=
+
+=nix run $REPO_PATH#$MODEL.lock= to create =pdm.lock= file.
+
+Then try =nix develop $REPO_PATH#$MODEL= to see if dependencies work.
+Adjust environment as needed.
+#TODO: common overrides for e.g. tensorflow, pytorch, dgl, etc.
+
+Then try =nix run $REPO_PATH#$MODEL= to see main script works
+Adjust environment+script as needed.

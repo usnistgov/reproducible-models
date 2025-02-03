@@ -1,7 +1,11 @@
 #+title: Readme
-[[https://github.com/usnistgov/jarvis_leaderboard/tree/main/jarvis_leaderboard/contributions/matminer_rf][matminer_rf]]
-* Environment setup
+Reproducing [[https://github.com/usnistgov/jarvis_leaderboard/tree/main/jarvis_leaderboard/contributions/matminer_rf][matminer_rf]]
 
+* DONE Environment setup
+This is documenting the effort required to write the nix derivation for the environment.
+** information in repo: (timing removed)
+
+timing info for results removed (entries listed, but timing not given)
 #+begin_src json
 {
     "model_name": "matminer_rf",
@@ -17,10 +21,26 @@
 }
 #+end_src
 
-** list only matminer and jarvis-tools
+** list only matminer and jarvis-tools in pyproject.toml
 (it's not clear if py-xgboost-gpu is being used for this one)
 
-uv gives error to specify compatible python version
+uv gives a suggested python version constraint which is then added to pyproject.toml
 
 ...appears to run
 
+
+
+
+* IN-PROGRESS Does environment successfully setup on other systems
+
+  - [X] Ubuntu laptop (CPU)
+  - [ ] NixOS laptop (CPU)
+  - [ ] Colab (CPU)
+  - [ ] Colab (T4 GPU)
+  - [ ] Cluster (CPU)
+  - [ ] Cluster (GPU)
+
+* TODO Are results the same?
+** as original submission
+** separate runs in new env
+** new env, different systems
