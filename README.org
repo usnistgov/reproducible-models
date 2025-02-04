@@ -44,24 +44,25 @@ Adjust environment as needed.
 Then try =nix run $REPO_PATH#$MODEL= to see main script works
 Adjust environment+script as needed.
 ** packaging status
+# TODO: use CI for this?
 *** for [[https://pages.nist.gov/jarvis_leaderboard/AI/SinglePropertyPrediction/dft_3d_exfoliation_energy/][exfoliation energy]]
 
 | model            | runs? | have results? | agree w/ db? | agree between systems? |
-|------------------+-------+---------------+--------------+-----------------------|
-| kgcnn_megnet     | 🚧   | 🚧           | 🚧          | 🚧                   |
-| alignn_model     | ⏳   | 🚧           | 🚧          | 🚧                   |
-| matminer_rf      | ✅   | 🚧           | 🚧          | 🚧                   |
-| matminer_xgboost | ✅   | 🚧           | 🚧          | 🚧                   |
-| cgcnn_model      | 🚧   | 🚧           | 🚧          | 🚧                   |
-| matminer_lgbm    | ✅   | 🚧           | 🚧          | 🚧                   |
-| kgcnn_coNGN      | 🚧   | 🚧           | 🚧          | 🚧                   |
-| matformer        | 🚧   | 🚧           | 🚧          | 🚧                   |
-| kgcnn_dimenetPP  | 🚧   | 🚧           | 🚧          | 🚧                   |
-| cfid_chem        | ✅   | 🚧           | 🚧          | 🚧                   |
-| kgcnn_coGN       | 🚧   | 🚧           | 🚧          | 🚧                   |
-| cfid             | ✅   | 🚧           | 🚧          | 🚧                   |
-| kgcnn_cgcnn      | 🚧   | 🚧           | 🚧          | 🚧                   |
-| kgcnn_schnet     | 🚧   | 🚧           | 🚧          | 🚧                   |
+|------------------+-------+---------------+--------------+------------------------|
+| [[https://github.com/usnistgov/jarvis_leaderboard/tree/main/jarvis_leaderboard/contributions/kgcnn_megnet][kgcnn_megnet]]     | 🚧   | 🚧           | 🚧          | 🚧                    |
+| [[https://github.com/usnistgov/jarvis_leaderboard/tree/main/jarvis_leaderboard/contributions/alignn_model][alignn_model]]     | ⏳   | 🚧           | 🚧          | 🚧                    |
+| [[https://github.com/usnistgov/jarvis_leaderboard/tree/main/jarvis_leaderboard/contributions/matminer_rf][matminer_rf]]      | ✅   | 🚧           | 🚧          | 🚧                    |
+| [[https://github.com/usnistgov/jarvis_leaderboard/tree/main/jarvis_leaderboard/contributions/matminer_xgboost][matminer_xgboost]] | ✅   | 🚧           | 🚧          | 🚧                    |
+| [[https://github.com/usnistgov/jarvis_leaderboard/tree/main/jarvis_leaderboard/contributions/cgcnn_model][cgcnn_model]]      | 🚧   | 🚧           | 🚧          | 🚧                    |
+| [[https://github.com/usnistgov/jarvis_leaderboard/tree/main/jarvis_leaderboard/contributions/matminer_lgbm][matminer_lgbm]]    | ✅   | 🚧           | 🚧          | 🚧                    |
+| [[https://github.com/usnistgov/jarvis_leaderboard/tree/main/jarvis_leaderboard/contributions/kgcnn_coNGN][kgcnn_coNGN]]      | 🚧   | 🚧           | 🚧          | 🚧                    |
+| [[https://github.com/usnistgov/jarvis_leaderboard/tree/main/jarvis_leaderboard/contributions/matformer][matformer]]        | 🚧   | 🚧           | 🚧          | 🚧                    |
+| [[https://github.com/usnistgov/jarvis_leaderboard/tree/main/jarvis_leaderboard/contributions/kgcnn_dimenetPP][kgcnn_dimenetPP]]  | 🚧   | 🚧           | 🚧          | 🚧                    |
+| [[https://github.com/usnistgov/jarvis_leaderboard/tree/main/jarvis_leaderboard/contributions/cfid_chem][cfid_chem]]        | ✅   | 🚧           | 🚧          | 🚧                    |
+| [[https://github.com/usnistgov/jarvis_leaderboard/tree/main/jarvis_leaderboard/contributions/kgcnn_coGN][kgcnn_coGN]]       | 🚧   | 🚧           | 🚧          | 🚧                    |
+| [[https://github.com/usnistgov/jarvis_leaderboard/tree/main/jarvis_leaderboard/contributions/cfid][cfid]]             | ✅   | 🚧           | 🚧          | 🚧                    |
+| [[https://github.com/usnistgov/jarvis_leaderboard/tree/main/jarvis_leaderboard/contributions/kgcnn_cgcnn][kgcnn_cgcnn]]      | 🚧   | 🚧           | 🚧          | 🚧                    |
+| [[https://github.com/usnistgov/jarvis_leaderboard/tree/main/jarvis_leaderboard/contributions/kgcnn_schnet][kgcnn_schnet]]     | 🚧   | 🚧           | 🚧          | 🚧                    |
 
 🚧 = not started
 ⏳ = in progress
