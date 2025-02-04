@@ -1,0 +1,38 @@
+#+title: Readme
+Reproducing [[https://github.com/usnistgov/jarvis_leaderboard/tree/main/jarvis_leaderboard/contributions/matminer_lgbm][matminer_lgbm]]
+
+* TODO Environment setup
+This is documenting the effort required to write the nix derivation for the environment.
+** information in repo: (timing removed)
+Oh no, there are specific user paths in the script.
+It sources ~/.bashrc.
+The metadata file appears to be essentially useless
+
+** Let's just try something similar to the other matminer variants + lightgbm
+
+the environment starts
+
+** the script has the error
+#+begin_example
+FileNotFoundError: [Errno 2] No such file or directory: '../../dataset/AI/SinglePropertyPrediction/dft_3d_exfoliation_energy.json.zip'
+#+end_example
+
+Looks like maybe the jarvis_leaderboard repo changed the name of directory ../../dataset -> ../../benchmarks?
+
+
+
+
+
+* TODO Does environment successfully setup on other systems
+
+  - [ ] Ubuntu laptop (CPU)
+  - [ ] NixOS laptop (CPU)
+  - [ ] Colab (CPU)
+  - [ ] Colab (T4 GPU)
+  - [ ] Cluster (CPU)
+  - [ ] Cluster (GPU)
+
+* TODO Are results the same?
+** as original submission
+** separate runs in new env
+** new env, different systems

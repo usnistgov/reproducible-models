@@ -1,0 +1,15 @@
+[build-system]
+requires = [ "setuptools" ]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "matminer_lgbm"
+description = "packaged matminer_lgbm"
+version = "1.0.0"
+dependencies = [
+  "matminer",
+  "jarvis_tools",
+  "lightgbm"
+]
+
+requires-python = ">=3.10"
