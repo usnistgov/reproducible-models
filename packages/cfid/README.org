@@ -1,0 +1,21 @@
+#+title: Readme
+Reproducing [[https://github.com/usnistgov/jarvis_leaderboard/tree/main/jarvis_leaderboard/contributions/cfid][cfid]]
+
+* TODO Environment setup
+This is documenting the effort required to write the nix derivation for the environment.
+** information in repo: (timing removed)
+
+
+* TODO Does environment successfully setup on other systems
+
+  - [ ] Ubuntu laptop (CPU)
+  - [ ] NixOS laptop (CPU)
+  - [ ] Colab (CPU)
+  - [ ] Colab (T4 GPU)
+  - [ ] Cluster (CPU)
+  - [ ] Cluster (GPU)
+
+* TODO Are results the same?
+** as original submission
+** separate runs in new env
+** new env, different systems
