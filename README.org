@@ -51,16 +51,16 @@ Adjust environment+script as needed.
 |------------------+-------+---------------+--------------+------------------------|
 | [[https://github.com/usnistgov/jarvis_leaderboard/tree/main/jarvis_leaderboard/contributions/kgcnn_megnet][kgcnn_megnet]]     | 🚧   | 🚧           | 🚧          | 🚧                    |
 | [[https://github.com/usnistgov/jarvis_leaderboard/tree/main/jarvis_leaderboard/contributions/alignn_model][alignn_model]]     | ⏳   | 🚧           | 🚧          | 🚧                    |
-| [[https://github.com/usnistgov/jarvis_leaderboard/tree/main/jarvis_leaderboard/contributions/matminer_rf][matminer_rf]]      | ✅   | 🚧           | 🚧          | 🚧                    |
-| [[https://github.com/usnistgov/jarvis_leaderboard/tree/main/jarvis_leaderboard/contributions/matminer_xgboost][matminer_xgboost]] | ✅   | 🚧           | 🚧          | 🚧                    |
+| [[./packages/matminer_rf/README.org][matminer_rf]]      | ✅   | 🚧           | 🚧          | 🚧                    |
+| [[./packages/matminer_xgboost/README.org][matminer_xgboost]] | ✅   | 🚧           | 🚧          | 🚧                    |
 | [[https://github.com/usnistgov/jarvis_leaderboard/tree/main/jarvis_leaderboard/contributions/cgcnn_model][cgcnn_model]]      | 🚧   | 🚧           | 🚧          | 🚧                    |
 | [[https://github.com/usnistgov/jarvis_leaderboard/tree/main/jarvis_leaderboard/contributions/matminer_lgbm][matminer_lgbm]]    | ✅   | 🚧           | 🚧          | 🚧                    |
 | [[https://github.com/usnistgov/jarvis_leaderboard/tree/main/jarvis_leaderboard/contributions/kgcnn_coNGN][kgcnn_coNGN]]      | 🚧   | 🚧           | 🚧          | 🚧                    |
 | [[https://github.com/usnistgov/jarvis_leaderboard/tree/main/jarvis_leaderboard/contributions/matformer][matformer]]        | 🚧   | 🚧           | 🚧          | 🚧                    |
 | [[https://github.com/usnistgov/jarvis_leaderboard/tree/main/jarvis_leaderboard/contributions/kgcnn_dimenetPP][kgcnn_dimenetPP]]  | 🚧   | 🚧           | 🚧          | 🚧                    |
-| [[https://github.com/usnistgov/jarvis_leaderboard/tree/main/jarvis_leaderboard/contributions/cfid_chem][cfid_chem]]        | ✅   | 🚧           | 🚧          | 🚧                    |
+| [[./packages/cfid_chem/README.org][cfid_chem]]        | ✅   | 🚧           | 🚧          | 🚧                    |
 | [[https://github.com/usnistgov/jarvis_leaderboard/tree/main/jarvis_leaderboard/contributions/kgcnn_coGN][kgcnn_coGN]]       | 🚧   | 🚧           | 🚧          | 🚧                    |
-| [[https://github.com/usnistgov/jarvis_leaderboard/tree/main/jarvis_leaderboard/contributions/cfid][cfid]]             | ✅   | 🚧           | 🚧          | 🚧                    |
+| [[./packages/cfid/README.org][cfid]]             | ✅   | 🚧           | 🚧          | 🚧                    |
 | [[https://github.com/usnistgov/jarvis_leaderboard/tree/main/jarvis_leaderboard/contributions/kgcnn_cgcnn][kgcnn_cgcnn]]      | 🚧   | 🚧           | 🚧          | 🚧                    |
 | [[https://github.com/usnistgov/jarvis_leaderboard/tree/main/jarvis_leaderboard/contributions/kgcnn_schnet][kgcnn_schnet]]     | 🚧   | 🚧           | 🚧          | 🚧                    |
 
