@@ -39,5 +39,13 @@
         packageSets.nixpkgs = nixpkgs.legacyPackages.${system};
         specialArgs.jarvisLeaderboard = jarvisLeaderboard;
       });
+    apps = eachSystem (
+      system: {
+        module-list = {
+          type = "app";
+          program = "${self.packages.${system}.tools}/bin/module-list";
+        };
+      }
+    );
   };
 }
