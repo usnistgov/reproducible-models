@@ -1,0 +1,15 @@
+[build-system]
+requires = [ "setuptools" ]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cfid_chem"
+description = "packaged cfid_chem"
+version = "1.0.0"
+dependencies = [
+  "jarvis_tools",
+  "lightgbm",
+  "pandas",
+]
+
+requires-python = ">=3.10"
