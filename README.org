@@ -1,48 +1,149 @@
 #+title: Readme
-Nix derivations for reproducing machine learning model environments
+Nix derivations for reproducing machine learning model environments using [[https://github.com/nix-community/dream2nix][dream2nix]].
 
 * Usage
+Each $MODEL has a directory of the same name under =./packages/=.
 
-Each $MODEL has a directory of the same name under =./packages=.
+On a system with nix installed and flakes enabled you can run the following:
 
 - enter dev shell  :: =nix develop github:jrbp/reproducible_ml#$MODEL=
-- run model script :: =nix run     github:jrbp/reproducible_ml#$MODEL=
+- run model script :: =nix run github:jrbp/reproducible_ml#$MODEL=
+- create symlink to package in ./result :: =nix build github:jrbp/reproducible_ml#$MODEL=
 
+
+** installing nix
+
+Official installation instructions for the 'Nix: the package manager' are available at https://nixos.org/download/.
+To enable flakes system wide run =echo "extra-experimental-features = nix-command flakes" >> /etc/nix/nix.conf=.
+To enable flakes for just the current user run =echo "extra-experimental-features = nix-command flakes" >> ~/.config/nix/nix.conf=.
+
+The official installation instructions require root access to, at minimum, initialize the =/nix= directory where all packages and derivations are stored.
+While it is possible to use a different path this would mean you can't use cached binaries.
+
+*** root-free and/or non-standard installation
+
+Alternatively static nix binaries may be obtained from CI system at hydra.nixos.org (see example below).
+
+On systems where root access is not available these binaries will use a chroot to bind =$XDG_DATA_HOME= or =~/.local/share= to =/nix=.
+
+However, on e.g. shared HPC clusters with networked file systems the =$HOME= directory may not be an optimal choice.
+
+In this case one wrap the binary in a script which sets the desired directory to use.
+
+For example on an x86_64 linux system with bash as the default shell the following will put a chroot nix in /working/$USER (and enable flakes through the wrapped cli args):
+
+#+begin_src sh
+NIX_VERSION=2.24
+mkdir -p ~./local/bin
+echo 'export PATH=$HOME/.local/bin:$PATH' >> ~/.bashrc
+
+curl -L https://hydra.nixos.org/job/nix/maintenance-${NIX_VERSION}/buildStatic.x86_64-linux/latest/download-by-type/file/binary-dist > ${HOME}/.local/bin/.nix-wrapped
+chmod +x ${HOME}/.local/bin/.nix-wrapped
+
+cat > ${HOME}/.local/bin/nix << 'EOF'
+  XDG_DATA_HOME=/working/$USER $HOME/.local/bin/.nix-wrapped --extra-experimental-features "nix-command flakes" "$@"
+EOF
+chmod +x ${HOME}/.local/bin/nix
+#+end_src
+
+Another option is to use [[https://github.com/DavHau/nix-portable][nix-portable]].
 
 * Development
-** For packaging a new model (currently just jarvis_leaderboard):
-recommended: start a new branch with the name of the model
+** For packaging a model (currently focused on jarvis_leaderboard):
 
-Copy template, replace MODEL_NAME
+The following assumes your current working directory is in the repo root (the directory containing this file).
+
+*** Step 1: initialize directory in ./packages for the model, and ensure it is tracked by git
+(recommended) Start a new git branch with the name of the model (done in script below).
+
+We can use ./pkgTemplate to get a rough skeleton of the needed files.
+
+For example, the following sets up some minimal files for [[./packages/matminer_xgboost/README.org][matminer_xgboost]].
+
 #+begin_src sh :results drawer
-MODEL=matminer_xgboost
-
+MODEL=kgcnn_megnet
 REPO_PATH=$(pwd)
 MODEL_PKG_PATH="${REPO_PATH}/packages/${MODEL}"
 TEMPL_PATH="${REPO_PATH}/pkgTemplate"
-mkdir -p "${MODEL_PKG_PATH}"
-for tmpl in $TEMPL_PATH/*; do
-    cat $tmpl \
-      | sed -E "s|MODEL_NAME|$MODEL|g" \
-      > "${MODEL_PKG_PATH}/${tmpl##*/}"
-done
+if [ ! -d "${MODEL_PKG_PATH}" ]; then
+    git checkout -b $MODEL master
+    mkdir "${MODEL_PKG_PATH}"
+        for tmpl in $TEMPL_PATH/*; do
+            cat $tmpl \
+             | sed -E "s|MODEL_NAME|$MODEL|g" \
+             > "${MODEL_PKG_PATH}/${tmpl##*/}"
+        done
+    git add "${MODEL_PKG_PATH}"
+fi
 #+end_src
 
 #+RESULTS:
 :results:
 :end:
 
- Add dependencies to pyproject.toml
-#TODO: more fully automate using =${packages.tools}/bin/find_modules=
+*** Step 2: Declare the python dependencies
 
-=nix run $REPO_PATH#$MODEL.lock= to create =pdm.lock= file.
+Add dependencies to =./packages/$MODEL/pyproject.toml=
+replacing 'PY_DEPENDENCIES' from the copied template.
 
-Then try =nix develop $REPO_PATH#$MODEL= to see if dependencies work.
-Adjust environment as needed.
-#TODO: common overrides for e.g. tensorflow, pytorch, dgl, etc.
+Ideally these are made available by the model authors, in practice some digging and/or trial and error may be needed.
+One purpose of this repo is to ensure that isn't the case in the future.
 
-Then try =nix run $REPO_PATH#$MODEL= to see main script works
+As you try to get the module working consider taking notes in the "Environment setup"
+section of =./packages/$MODEL/README.org=.
+
+To assist with this we have a rough helper script which tries to guess which
+python packages are needed by reading a single script:
+
+=nix run .#module-list /path/to/script.py=
+
+will make a rough attempt at listing modules needed.
+
+Once you are satisfied with what you've put in =./packages/$MODEL/pyproject.toml=
+run the following to attempt lock down precise versions of each package:
+
+=nix run .#$MODEL.lock= to create =pdm.lock= file.
+
+The output from pdm may provide suggestions such as adding constraints to your python version in =./packages/$MODEL/pyproject.toml=.
+
+To see if it all works try =nix develop .#$MODEL= to attempt to build the environment and spawn a development shell.
+
+*** Step 3: Additional patches and overrides
+
+Certain patches to the script have been included in =.packages/$MODEL/default.nix=
+to:
+1) Replace the relative path to training data used in jarvis_leaderboard with a path to the locked commit in the nix store.
+2) Ensure calls to jarvis.db.figshare.data and jarvis.db.figshare.get_request_data use the optional store_dir parameter so that temporary data is not put in the jarvis package install directory.
+
+   These are not full proof workarounds for every script, and may be handled by other means in the future.
+
+   Other patches can be applied in a similar manner if needed to get the script to run.
+
+Additionally =.packages/$MODEL/default.nix= specifies the python version to use, other non-python dependencies, and may also contain overrides needed to get certain python packages working properly.
+
+TODO: give examples
+
+TODO: automate common overrides for e.g. tensorflow, pytorch, dgl
+
+TODO: gpu information
+
+
+*** Step 4: Run the model
+try =nix run .#$MODEL= to see if the main script works.
+
 Adjust environment+script as needed.
+
+Once things start running successfully commit your changes and create a PR
+to merge the model in to the main repo.
+
+Consider updating the a relevant status section for the model below.
+
+TODO: model status via CI
+
+*** Step 5-PROFIT: ensure results are consistent
+
+TODO: fill in appropriate steps for comparing model results.
+
 ** packaging status
 # TODO: use CI for this?
 *** for [[https://pages.nist.gov/jarvis_leaderboard/AI/SinglePropertyPrediction/dft_3d_exfoliation_energy/][exfoliation energy]]
