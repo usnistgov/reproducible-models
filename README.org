@@ -43,3 +43,27 @@ Adjust environment as needed.
 
 Then try =nix run $REPO_PATH#$MODEL= to see main script works
 Adjust environment+script as needed.
+** packaging status
+*** for [[https://pages.nist.gov/jarvis_leaderboard/AI/SinglePropertyPrediction/dft_3d_exfoliation_energy/][exfoliation energy]]
+
+| model            | runs? | have results? | agree w/ db? | agree between systems? |
+|------------------+-------+---------------+--------------+-----------------------|
+| kgcnn_megnet     | 🚧   | 🚧           | 🚧          | 🚧                   |
+| alignn_model     | ⏳   | 🚧           | 🚧          | 🚧                   |
+| matminer_rf      | ✅   | 🚧           | 🚧          | 🚧                   |
+| matminer_xgboost | ✅   | 🚧           | 🚧          | 🚧                   |
+| cgcnn_model      | 🚧   | 🚧           | 🚧          | 🚧                   |
+| matminer_lgbm    | ✅   | 🚧           | 🚧          | 🚧                   |
+| kgcnn_coNGN      | 🚧   | 🚧           | 🚧          | 🚧                   |
+| matformer        | 🚧   | 🚧           | 🚧          | 🚧                   |
+| kgcnn_dimenetPP  | 🚧   | 🚧           | 🚧          | 🚧                   |
+| cfid_chem        | ✅   | 🚧           | 🚧          | 🚧                   |
+| kgcnn_coGN       | 🚧   | 🚧           | 🚧          | 🚧                   |
+| cfid             | ✅   | 🚧           | 🚧          | 🚧                   |
+| kgcnn_cgcnn      | 🚧   | 🚧           | 🚧          | 🚧                   |
+| kgcnn_schnet     | 🚧   | 🚧           | 🚧          | 🚧                   |
+
+🚧 = not started
+⏳ = in progress
+✅ = yes
+🔴 = no
