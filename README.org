@@ -3,25 +3,37 @@ Nix derivations for reproducing machine learning model environments
 
 * Usage
 
-Each model has a directory under =./packages=.
+Each $MODEL has a directory of the same name under =./packages=.
 
-- enter dev shell :: =nix develop $REPO_PATH#$MODEL=
-- run model :: =nix run $REPO_PATH#$MODEL=
+- enter dev shell  :: =nix develop github:jrbp/reproducible_ml#$MODEL=
+- run model script :: =nix run     github:jrbp/reproducible_ml#$MODEL=
 
 
 * Development
 ** For packaging a new model (currently just jarvis_leaderboard):
 recommended: start a new branch with the name of the model
 
-Copy template, replace MODEL_NAME with model name.
-#+begin_src sh
+Copy template, replace MODEL_NAME
+#+begin_src sh :results drawer
 MODEL=matminer_xgboost
-REPO_PATH = $(pwd)
-#TODO fill in sed or whatever commands
+
+REPO_PATH=$(pwd)
+MODEL_PKG_PATH="${REPO_PATH}/packages/${MODEL}"
+TEMPL_PATH="${REPO_PATH}/pkgTemplate"
+mkdir -p "${MODEL_PKG_PATH}"
+for tmpl in $TEMPL_PATH/*; do
+    cat $tmpl \
+      | sed -E "s|MODEL_NAME|$MODEL|g" \
+      > "${MODEL_PKG_PATH}/${tmpl##*/}"
+done
 #+end_src
 
-Add dependencies to pyproject.toml
-#TODO: more fully automate using =packages.tools.find_modules=
+#+RESULTS:
+:results:
+:end:
+
+ Add dependencies to pyproject.toml
+#TODO: more fully automate using =${packages.tools}/bin/find_modules=
 
 =nix run $REPO_PATH#$MODEL.lock= to create =pdm.lock= file.
 
