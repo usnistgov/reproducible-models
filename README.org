@@ -11,45 +11,66 @@ On a system with nix installed and flakes enabled you can run the following:
 - create symlink to package in ./result :: =nix build github:jrbp/reproducible_ml#$MODEL=
 
 
-** installing nix
+** Installing Nix
 
 Official installation instructions for the 'Nix: the package manager' are available at https://nixos.org/download/.
-To enable flakes system wide run =echo "extra-experimental-features = nix-command flakes" >> /etc/nix/nix.conf=.
-To enable flakes for just the current user run =echo "extra-experimental-features = nix-command flakes" >> ~/.config/nix/nix.conf=.
+
+To enable flakes system wide run:
+#+begin_src sh
+echo "extra-experimental-features = nix-command flakes" >> /etc/nix/nix.conf
+#+end_src
+
+To enable flakes for just the current user run:
+#+begin_src sh
+echo "extra-experimental-features = nix-command flakes" >> ~/.config/nix/nix.conf
+#+end_src
 
 The official installation instructions require root access to, at minimum, initialize the =/nix= directory where all packages and derivations are stored.
 While it is possible to use a different path this would mean you can't use cached binaries.
 
-*** root-free and/or non-standard installation
+*** If you lack permissions (e.g. no sudo) to create =/nix=
+*WARNING: this section still under development*
 
-Alternatively static nix binaries may be obtained from CI system at hydra.nixos.org (see example below).
+*WARNING: consider speaking with your sysadmin about available options before using what follow*
 
-On systems where root access is not available these binaries will use a chroot to bind =$XDG_DATA_HOME= or =~/.local/share= to =/nix=.
+On linux systems where =/nix= can not be created setting the =store= option in
+your =~/.config/nix/nix.conf= will instruct nix to use the specified directory
+instead (mounting it to =/nix= via mount+user namespaces). More information on this is available in the [[https://nix.dev/manual/nix/2.24/store/types/local-store][local store section of the Nix manual]].
 
-However, on e.g. shared HPC clusters with networked file systems the =$HOME= directory may not be an optimal choice.
 
-In this case one wrap the binary in a script which sets the desired directory to use.
-
-For example on an x86_64 linux system with bash as the default shell the following will put a chroot nix in /working/$USER (and enable flakes through the wrapped cli args):
+The following will set up such an installation for an x86_64 linux system where the shell is bash:
 
 #+begin_src sh
-NIX_VERSION=2.24
-mkdir -p ~./local/bin
-echo 'export PATH=$HOME/.local/bin:$PATH' >> ~/.bashrc
-
-curl -L https://hydra.nixos.org/job/nix/maintenance-${NIX_VERSION}/buildStatic.x86_64-linux/latest/download-by-type/file/binary-dist > ${HOME}/.local/bin/.nix-wrapped
-chmod +x ${HOME}/.local/bin/.nix-wrapped
-
-cat > ${HOME}/.local/bin/nix << 'EOF'
-  XDG_DATA_HOME=/working/$USER $HOME/.local/bin/.nix-wrapped --extra-experimental-features "nix-command flakes" "$@"
+LOCAL_DIR="/working/${USER}/user_nix"
+mkdir -p "${LOCAL_DIR}/"{bin,nix/var/nix,nix/store}
+echo "export PATH=${LOCAL_DIR}/bin:\$PATH" >> ~/.bashrc
+export PATH=${LOCAL_DIR}/bin:$PATH
+curl -L https://hydra.nixos.org/job/nix/maintenance-2.24/buildStatic.nix.x86_64-linux/latest/download-by-type/file/binary-dist  > ${LOCAL_DIR}/bin/nix
+chmod +x ${LOCAL_DIR}/bin/nix
+mkdir -p ~/.config/nix
+cat >> ~/.config/nix/nix.conf << EOF
+store = ${LOCAL_DIR}/nix/store
+extra-experimental-features = nix-command flakes
+auto-optimise-store = true
+use-sqlite-wal = false
+substituters = https://cache.nixos.org https://nix-community.cachix.org
+trusted-public-keys = cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY= nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs=
 EOF
-chmod +x ${HOME}/.local/bin/nix
 #+end_src
 
-Another option is to use [[https://github.com/DavHau/nix-portable][nix-portable]].
+You may want to test that it's working by running:
+
+#+begin_src sh
+nix run nixpkgs#hello
+#+end_src
+
+The first time you run this may a while.
+
+Other options include [[https://github.com/DavHau/nix-portable][nix-portable]] and [[https://github.com/noamraph/nixsa][nixsa]].
 
 * Development
-** For packaging a model (currently focused on jarvis_leaderboard):
+** For packaging a model
+This section is currently focused on packaging existing models in [[https://github.com/usnistgov/jarvis_leaderboard][jarvis_leaderboard]].
 
 The following assumes your current working directory is in the repo root (the directory containing this file).
 
@@ -61,7 +82,7 @@ We can use ./pkgTemplate to get a rough skeleton of the needed files.
 For example, the following sets up some minimal files for [[./packages/matminer_xgboost/README.org][matminer_xgboost]].
 
 #+begin_src sh :results drawer
-MODEL=kgcnn_megnet
+MODEL=matminer_xgboost
 REPO_PATH=$(pwd)
 MODEL_PKG_PATH="${REPO_PATH}/packages/${MODEL}"
 TEMPL_PATH="${REPO_PATH}/pkgTemplate"
