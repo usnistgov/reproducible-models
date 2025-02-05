@@ -29,7 +29,6 @@ The official installation instructions require root access to, at minimum, initi
 While it is possible to use a different path this would mean you can't use cached binaries.
 
 *** If you lack permissions (e.g. no sudo) to create =/nix=
-*WARNING: this section still under development*
 
 *WARNING: consider speaking with your sysadmin about available options before using what follow*
 
@@ -38,13 +37,12 @@ your =~/.config/nix/nix.conf= will instruct nix to use the specified directory
 instead (mounting it to =/nix= via mount+user namespaces). More information on this is available in the [[https://nix.dev/manual/nix/2.24/store/types/local-store][local store section of the Nix manual]].
 
 
+*WARNING: the following example commands are not thoroughly tested*
 The following will set up such an installation for an x86_64 linux system where the shell is bash:
-
 #+begin_src sh
 LOCAL_DIR="/working/${USER}/user_nix"
 mkdir -p "${LOCAL_DIR}/"{bin,nix/var/nix,nix/store}
 echo "export PATH=${LOCAL_DIR}/bin:\$PATH" >> ~/.bashrc
-export PATH=${LOCAL_DIR}/bin:$PATH
 curl -L https://hydra.nixos.org/job/nix/maintenance-2.24/buildStatic.nix.x86_64-linux/latest/download-by-type/file/binary-dist  > ${LOCAL_DIR}/bin/nix
 chmod +x ${LOCAL_DIR}/bin/nix
 mkdir -p ~/.config/nix
@@ -61,6 +59,7 @@ EOF
 You may want to test that it's working by running:
 
 #+begin_src sh
+source ~/.bashrc # ensure the nix binary is in your path
 nix run nixpkgs#hello
 #+end_src
 
@@ -129,6 +128,7 @@ The output from pdm may provide suggestions such as adding constraints to your p
 
 To see if it all works try =nix develop .#$MODEL= to attempt to build the environment and spawn a development shell.
 
+
 *** Step 3: Additional patches and overrides
 
 Certain patches to the script have been included in =.packages/$MODEL/default.nix=
@@ -160,6 +160,7 @@ to merge the model in to the main repo.
 Consider updating the a relevant status section for the model below.
 
 TODO: model status via CI
+
 
 *** Step 5-PROFIT: ensure results are consistent
 
