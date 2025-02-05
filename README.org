@@ -49,7 +49,7 @@ curl -L https://hydra.nixos.org/job/nix/maintenance-2.24/buildStatic.nix.x86_64-
 chmod +x ${LOCAL_DIR}/bin/nix
 mkdir -p ~/.config/nix
 cat >> ~/.config/nix/nix.conf << EOF
-store = ${LOCAL_DIR}/nix/store
+store = ${LOCAL_DIR}
 extra-experimental-features = nix-command flakes
 auto-optimise-store = true
 use-sqlite-wal = false
