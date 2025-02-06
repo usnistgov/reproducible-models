@@ -28,19 +28,19 @@ echo "extra-experimental-features = nix-command flakes" >> ~/.config/nix/nix.con
 The official installation instructions require root access to, at minimum, initialize the =/nix= directory where all packages and derivations are stored.
 While it is possible to use a different path this would mean you can't use cached binaries.
 
-*** If you lack permissions (e.g. no sudo) to create =/nix=
+*** Notes for systems with limited permissions and/or NFS
 
-*WARNING: consider speaking with your sysadmin about available options before using what follow*
+
+*WARNING: consider speaking with your sysadmin about available options before using what follows*
 
 On linux systems where =/nix= can not be created setting the =store= option in
 your =~/.config/nix/nix.conf= will instruct nix to use the specified directory
 instead (mounting it to =/nix= via mount+user namespaces). More information on this is available in the [[https://nix.dev/manual/nix/2.24/store/types/local-store][local store section of the Nix manual]].
+Other options include [[https://github.com/DavHau/nix-portable][nix-portable]] and [[https://github.com/noamraph/nixsa][nixsa]].
 
-
-*WARNING: the following example commands are not thoroughly tested*
 The following will set up such an installation for an x86_64 linux system where the shell is bash:
 #+begin_src sh
-LOCAL_DIR="/working/${USER}/user_nix"
+LOCAL_DIR="/toolbox/${USER}/user_nix"
 mkdir -p "${LOCAL_DIR}/"{bin,nix/var/nix,nix/store}
 echo "export PATH=${LOCAL_DIR}/bin:\$PATH" >> ~/.bashrc
 curl -L https://hydra.nixos.org/job/nix/maintenance-2.24/buildStatic.nix.x86_64-linux/latest/download-by-type/file/binary-dist  > ${LOCAL_DIR}/bin/nix
@@ -63,9 +63,14 @@ source ~/.bashrc # ensure the nix binary is in your path
 nix run nixpkgs#hello
 #+end_src
 
-The first time you run this may a while.
-
-Other options include [[https://github.com/DavHau/nix-portable][nix-portable]] and [[https://github.com/noamraph/nixsa][nixsa]].
+If the nix store and/or $XDG_CACHE_DIR (default ~/.cache) are on NFS things will
+be quite slow. If on an HPC system where the only available non-NFS systems are
+not writable on compute nodes. We can work around this by making
+$LOCAL_DIR/nix/var a symlink to some (possibly NFS) directory with write
+permissions and making $XDG_CACHE_DIR/nix/tarball-cache a symlink to some
+non-NFS location. On a login node (or wherever can write to the non-NFS
+directory) use nix commands to ensure the needed devShell/build/etc is in the
+store, then nix commands on a compute node can be run with =nix --offline ...=.
 
 * Development
 ** For packaging a model
