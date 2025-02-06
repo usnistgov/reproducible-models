@@ -1,0 +1,58 @@
+#+title: Readme
+Reproducing [[https://github.com/usnistgov/jarvis_leaderboard/tree/main/jarvis_leaderboard/contributions/kgcnn_megnet][kgcnn_megnet]]
+
+* TODO Environment setup
+This is documenting the effort required to write the nix derivation for the environment.
+** information in repo: (timing removed)
+
+This contribution actually contains a conda environment.yml file.
+This is not a fully reproducible lock file, but is still much than the other contributions.
+Though I suspect this environment.yml contains more dependencies than are actually needed to run the model.
+This run.sh script also necessitates using the particular cluster's CUDA module and libraries.
+
+I see several tools exist for converting pyproject.toml -> environment.yml, but not the other way around.
+** Possible ways to proceed:
+    1) Manually make nix derivation which matches all dependency versions in environment.yml (non-pip deps could be tedious here, possibly needing different versions of nixpkgs, making things a mess).
+    2) Just make a derivation for an FHS env that uses micromamba + the environment.yml file? (not fully reproducible unless we supplement with conda lock, will have nested namespace issues on HPC systems).
+    3) Make a nix derivation that is just an attempt at obeying some dependency version info in the environment.yml dependency list.
+    4) Make a nix derivation that is more in line with other models and does not attempt to use precise dependency versions.
+
+    If we do 3 or 4 any discrepancies with reproduced data will have an asterisk on them. To be fair to the contributor we should either do option 2 or just use a separate non-nix conda setup to run them.
+
+For options 1 or 3 it may make sense to use
+https://github.com/cachix/nixpkgs-python to obtain older versions of python;
+environment.yml says 3.8.16, but nixpkgs only goes back to 3.9 as older versions
+of python [[https://devguide.python.org/versions/][no longer receive security updates]].
+
+This touches on other questions as to "What kind of reproducible/repeatable/reusable do we want?".
+
+For now I move ahead with option 4. I copy all pip deps from environment.yml,
+remove version info, and set requires_python = ">=3.8". This allows things to be
+more readily run across varied software versions.
+** Resolving errors
+numba can't find tbb
+
+rdkit can't find libXrender, libX11, libXext
+
+ml-dtypes doesn't list numpy as a dependency?
+
+tensorflow-io-gcs can't find libtensorflow_framework
+tensorflow-addons can't find libtensorflow_framework
+
+
+
+
+
+* TODO Does environment successfully setup on other systems
+
+  - [ ] Ubuntu laptop (CPU)
+  - [ ] NixOS laptop (CPU)
+  - [ ] Colab (CPU)
+  - [ ] Colab (T4 GPU)
+  - [ ] Cluster (CPU)
+  - [ ] Cluster (GPU)
+
+* TODO Are results the same?
+** as original submission
+** separate runs in new env
+** new env, different systems
