@@ -49,17 +49,16 @@
   };
 
   overrides = {
-    #numba.mkDerivation.propagatedBuildInputs = [config.deps.tbb]; # still fails
+    #numba.mkDerivation.propagatedBuildInputs = [config.deps.tbb]; # still fails?
     numba.env.autoPatchelfIgnoreMissingDeps = ["libtbb.so.12"];
 
     rdkit.mkDerivation.propagatedBuildInputs = config.deps.xorgDeps;
-    #rdkit.env.autoPatchelfIgnoreMissingDeps = ["libXrender.so.1" "libX11.so.6" "libXext.so.6"];
 
-    #ml-dtypes.buildPythonPackage.dependencies = [config.public.pyEnv.pkgs.numpy]; # causes conflict?
-    ml-dtypes.mkDerivation.buildInputs = [config.public.pyEnv.pkgs.numpy];
+    ml-dtypes.buildPythonPackage.dependencies= [config.public.config.groups.default.packages.numpy."1.26.4".public];
 
     tensorflow-io-gcs-filesystem.env.autoPatchelfIgnoreMissingDeps = ["libtensorflow_framework.so.2"];
+    #tensorflow-io-gcs-filesystem.mkDerivation.propagatedBuildInputs = [config.public.pyEnv.pkgs.tensorflow];
 
-    tensorflow-addons.env.autoPatchelfIgnoreMissingDeps = ["libtensorflow_framework.so.2"];
+    tensorflow-addons.buildPythonPackage.dependencies = [config.public.config.groups.default.packages.tensorflow."2.18.0".public];
   };
 }

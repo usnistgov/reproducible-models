@@ -5,7 +5,7 @@
 groups = ["default"]
 strategy = []
 lock_version = "4.5.0"
-content_hash = "sha256:293cc348eadc0dec338fe9205c79e3a059b26aa139df2bf70af5a46c0060202a"
+content_hash = "sha256:e2e0c66f2435cf0af12f8ff1bbc38f81b1b40cd2925f8e6965819d91936989f5"
 
 [[metadata.targets]]
 requires_python = ">=3.10"
@@ -280,7 +280,7 @@ files = [
 
 [[package]]
 name = "boto3"
-version = "1.36.14"
+version = "1.36.15"
 summary = ""
 dependencies = [
     "botocore",
@@ -288,13 +288,13 @@ dependencies = [
     "s3transfer",
 ]
 files = [
-    {file = "boto3-1.36.14-py3-none-any.whl", hash = "sha256:e2dab15944c3f517c88850d60b07f2f6fd3bc69aa51c47670e4f45d62a8c41fd"},
-    {file = "boto3-1.36.14.tar.gz", hash = "sha256:4b0b8dd593b95f32a5a761dee65094423fbd06a4ad09f26b2e6c80493139569f"},
+    {file = "boto3-1.36.15-py3-none-any.whl", hash = "sha256:b218092b08ce15fe29b2358345f4ccb812a2377a5e9bccd49e391a5976a24202"},
+    {file = "boto3-1.36.15.tar.gz", hash = "sha256:721d689ebd07a9a95f904356bd97f92032d8006a54eea25316ba55a7585ca7e9"},
 ]
 
 [[package]]
 name = "botocore"
-version = "1.36.14"
+version = "1.36.15"
 summary = ""
 dependencies = [
     "jmespath",
@@ -302,8 +302,8 @@ dependencies = [
     "urllib3",
 ]
 files = [
-    {file = "botocore-1.36.14-py3-none-any.whl", hash = "sha256:546d0c071e9c8aeaca399d71bec414abe6434460f7d6640cbd92d4b1c3eb443e"},
-    {file = "botocore-1.36.14.tar.gz", hash = "sha256:53feff270078c23ba852fb2638fde6c5f74084cfc019dd5433e865cd04065c60"},
+    {file = "botocore-1.36.15-py3-none-any.whl", hash = "sha256:fe0f8d786029125f4c66a30b1d81a551f667b0915dac843604ffa0652c5ff475"},
+    {file = "botocore-1.36.15.tar.gz", hash = "sha256:ab8e69930ef6c42784eb2dee6c0256627ca6bba57730ebe3056179d28aa63d44"},
 ]
 
 [[package]]
@@ -888,6 +888,15 @@ files = [
 
 [[package]]
 name = "gast"
+version = "0.4.0"
+summary = ""
+files = [
+    {file = "gast-0.4.0-py3-none-any.whl", hash = "sha256:b7adcdd5adbebf1adf17378da5ba3f543684dbec47b1cda1f3997e573cd542c4"},
+    {file = "gast-0.4.0.tar.gz", hash = "sha256:40feb7b8b8434785585ab224d1568b857edb18297e5a3047f1ba012bc83b42c1"},
+]
+
+[[package]]
+name = "gast"
 version = "0.6.0"
 summary = ""
 files = [
@@ -926,8 +935,8 @@ name = "google-auth-oauthlib"
 version = "0.4.6"
 summary = ""
 dependencies = [
-    "google-auth; python_full_version < \"3.11\" and platform_system == \"Windows\" or python_full_version >= \"3.13\"",
-    "requests-oauthlib; python_full_version < \"3.11\" and platform_system == \"Windows\" or python_full_version >= \"3.13\"",
+    "google-auth; python_full_version < \"3.11\" and platform_system == \"Windows\" or python_full_version >= \"3.12\"",
+    "requests-oauthlib; python_full_version < \"3.11\" and platform_system == \"Windows\" or python_full_version >= \"3.12\"",
 ]
 files = [
     {file = "google-auth-oauthlib-0.4.6.tar.gz", hash = "sha256:a90a072f6993f2c327067bf65270046384cda5a8ecb20b94ea9a687f1f233a7a"},
@@ -939,8 +948,8 @@ name = "google-auth-oauthlib"
 version = "1.2.1"
 summary = ""
 dependencies = [
-    "google-auth; python_full_version < \"3.11\" and platform_system != \"Windows\" or python_full_version >= \"3.11\" and python_full_version < \"3.13\"",
-    "requests-oauthlib; python_full_version < \"3.11\" and platform_system != \"Windows\" or python_full_version >= \"3.11\" and python_full_version < \"3.13\"",
+    "google-auth; python_full_version < \"3.11\" and platform_system != \"Windows\" or python_full_version == \"3.11.*\"",
+    "requests-oauthlib; python_full_version < \"3.11\" and platform_system != \"Windows\" or python_full_version == \"3.11.*\"",
 ]
 files = [
     {file = "google_auth_oauthlib-1.2.1-py2.py3-none-any.whl", hash = "sha256:2d58a27262d55aa1b87678c3ba7142a080098cbc2024f903c62355deb235d91f"},
@@ -1219,10 +1228,10 @@ files = [
 
 [[package]]
 name = "keras"
-version = "2.8.0"
+version = "2.11.0"
 summary = ""
 files = [
-    {file = "keras-2.8.0-py2.py3-none-any.whl", hash = "sha256:744d39dc6577dcd80ff4a4d41549e92b77d6a17e0edd58a431d30656e29bc94e"},
+    {file = "keras-2.11.0-py2.py3-none-any.whl", hash = "sha256:38c6fff0ea9a8b06a2717736565c92a73c8cd9b1c239e7125ccb188b7848f65e"},
 ]
 
 [[package]]
@@ -1245,24 +1254,11 @@ files = [
 ]
 
 [[package]]
-name = "keras-preprocessing"
-version = "1.1.2"
-summary = ""
-dependencies = [
-    "numpy; python_full_version < \"3.11\" and platform_system == \"Windows\" or python_full_version >= \"3.13\"",
-    "six; python_full_version < \"3.11\" and platform_system == \"Windows\" or python_full_version >= \"3.13\"",
-]
-files = [
-    {file = "Keras_Preprocessing-1.1.2-py2.py3-none-any.whl", hash = "sha256:7b82029b130ff61cc99b55f3bd27427df4838576838c5b2f65940e4fcec99a7b"},
-    {file = "Keras_Preprocessing-1.1.2.tar.gz", hash = "sha256:add82567c50c8bc648c14195bf544a5ce7c1f76761536956c3d2978970179ef3"},
-]
-
-[[package]]
 name = "keras-tuner"
 version = "1.4.7"
 summary = ""
 dependencies = [
-    "keras==2.8.0; python_full_version < \"3.11\" and platform_system == \"Windows\" or python_full_version >= \"3.13\"",
+    "keras==2.11.0; python_full_version < \"3.11\" and platform_system == \"Windows\" or python_full_version >= \"3.13\"",
     "keras==3.8.0; python_full_version < \"3.11\" and platform_system != \"Windows\" or python_full_version >= \"3.11\" and python_full_version < \"3.13\"",
     "kt-legacy",
     "packaging",
@@ -1275,24 +1271,33 @@ files = [
 
 [[package]]
 name = "kgcnn"
-version = "2.1.1"
+version = "3.1.0"
 summary = ""
 dependencies = [
+    "ase",
+    "brotli",
+    "click",
+    "h5py",
     "keras-tuner",
     "matplotlib",
     "networkx",
     "numpy",
     "pandas",
+    "pymatgen",
+    "pyxtal",
     "pyyaml",
+    "rdkit",
     "requests",
     "scikit-learn",
     "scipy",
     "sympy",
     "tensorflow-addons",
+    "tensorflow==2.11.1; python_full_version < \"3.11\" and platform_system == \"Windows\" or python_full_version >= \"3.13\"",
+    "tensorflow==2.18.0; python_full_version < \"3.11\" and platform_system != \"Windows\" or python_full_version >= \"3.11\" and python_full_version < \"3.13\"",
 ]
 files = [
-    {file = "kgcnn-2.1.1-py3-none-any.whl", hash = "sha256:6afe7e4a7146f3218053664bb22834ead11f40b694fe4ca8b2e6102d3b3dc62e"},
-    {file = "kgcnn-2.1.1.tar.gz", hash = "sha256:2408f89c8a67d235de0defb6db7e86824927d3b6f46d1d6372cbb8eeee712663"},
+    {file = "kgcnn-3.1.0-py3-none-any.whl", hash = "sha256:89db7d8d7ef8e493784c2ac2a01202a5eab2f77770a79584966c7d39275b4394"},
+    {file = "kgcnn-3.1.0.tar.gz", hash = "sha256:43f7cf7ab7c6aeb920d25657e951502916884a8b3516bdef7e4ff0131b6d711e"},
 ]
 
 [[package]]
@@ -2539,6 +2544,19 @@ files = [
 
 [[package]]
 name = "protobuf"
+version = "3.19.6"
+summary = ""
+files = [
+    {file = "protobuf-3.19.6-cp310-cp310-manylinux2014_aarch64.whl", hash = "sha256:010be24d5a44be7b0613750ab40bc8b8cedc796db468eae6c779b395f50d1fa1"},
+    {file = "protobuf-3.19.6-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:11478547958c2dfea921920617eb457bc26867b0d1aa065ab05f35080c5d9eb6"},
+    {file = "protobuf-3.19.6-cp310-cp310-win32.whl", hash = "sha256:559670e006e3173308c9254d63facb2c03865818f22204037ab76f7a0ff70b5f"},
+    {file = "protobuf-3.19.6-cp310-cp310-win_amd64.whl", hash = "sha256:347b393d4dd06fb93a77620781e11c058b3b0a5289262f094379ada2920a3730"},
+    {file = "protobuf-3.19.6-py2.py3-none-any.whl", hash = "sha256:14082457dc02be946f60b15aad35e9f5c69e738f80ebbc0900a19bc83734a5a4"},
+    {file = "protobuf-3.19.6.tar.gz", hash = "sha256:5f5540d57a43042389e87661c6eaa50f47c19c6176e8cf1c4f287aeefeccb5c4"},
+]
+
+[[package]]
+name = "protobuf"
 version = "5.29.3"
 summary = ""
 files = [
@@ -3706,7 +3724,7 @@ files = [
 
 [[package]]
 name = "tensorboard"
-version = "2.8.0"
+version = "2.11.2"
 summary = ""
 dependencies = [
     "absl-py; python_full_version < \"3.11\" and platform_system == \"Windows\" or python_full_version >= \"3.13\"",
@@ -3715,7 +3733,7 @@ dependencies = [
     "grpcio; python_full_version < \"3.11\" and platform_system == \"Windows\" or python_full_version >= \"3.13\"",
     "markdown; python_full_version < \"3.11\" and platform_system == \"Windows\" or python_full_version >= \"3.13\"",
     "numpy; python_full_version < \"3.11\" and platform_system == \"Windows\" or python_full_version >= \"3.13\"",
-    "protobuf; python_full_version < \"3.11\" and platform_system == \"Windows\" or python_full_version >= \"3.13\"",
+    "protobuf==3.19.6; python_full_version < \"3.11\" and platform_system == \"Windows\" or python_full_version >= \"3.13\"",
     "requests; python_full_version < \"3.11\" and platform_system == \"Windows\" or python_full_version >= \"3.13\"",
     "setuptools; python_full_version < \"3.11\" and platform_system == \"Windows\" or python_full_version >= \"3.13\"",
     "tensorboard-data-server==0.6.1; python_full_version < \"3.11\" and platform_system == \"Windows\" or python_full_version >= \"3.13\"",
@@ -3724,7 +3742,7 @@ dependencies = [
     "wheel; python_full_version < \"3.11\" and platform_system == \"Windows\" or python_full_version >= \"3.13\"",
 ]
 files = [
-    {file = "tensorboard-2.8.0-py3-none-any.whl", hash = "sha256:65a338e4424e9079f2604923bdbe301792adce2ace1be68da6b3ddf005170def"},
+    {file = "tensorboard-2.11.2-py3-none-any.whl", hash = "sha256:cbaa2210c375f3af1509f8571360a19ccc3ded1d9641533414874b5deca47e89"},
 ]
 
 [[package]]
@@ -3737,7 +3755,7 @@ dependencies = [
     "markdown; python_full_version < \"3.11\" and platform_system != \"Windows\" or python_full_version >= \"3.11\" and python_full_version < \"3.13\"",
     "numpy; python_full_version < \"3.11\" and platform_system != \"Windows\" or python_full_version >= \"3.11\" and python_full_version < \"3.13\"",
     "packaging; python_full_version < \"3.11\" and platform_system != \"Windows\" or python_full_version >= \"3.11\" and python_full_version < \"3.13\"",
-    "protobuf; python_full_version < \"3.11\" and platform_system != \"Windows\" or python_full_version >= \"3.11\" and python_full_version < \"3.13\"",
+    "protobuf==5.29.3; python_full_version < \"3.11\" and platform_system != \"Windows\" or python_full_version >= \"3.11\" and python_full_version < \"3.13\"",
     "setuptools; python_full_version < \"3.11\" and platform_system != \"Windows\" or python_full_version >= \"3.11\" and python_full_version < \"3.13\"",
     "six; python_full_version < \"3.11\" and platform_system != \"Windows\" or python_full_version >= \"3.11\" and python_full_version < \"3.13\"",
     "tensorboard-data-server==0.7.2; python_full_version < \"3.11\" and platform_system != \"Windows\" or python_full_version >= \"3.11\" and python_full_version < \"3.13\"",
@@ -3777,35 +3795,36 @@ files = [
 
 [[package]]
 name = "tensorflow"
-version = "2.8.1"
+version = "2.11.1"
 summary = ""
 dependencies = [
     "absl-py; python_full_version < \"3.11\" and platform_system == \"Windows\" or python_full_version >= \"3.13\"",
     "astunparse; python_full_version < \"3.11\" and platform_system == \"Windows\" or python_full_version >= \"3.13\"",
     "flatbuffers; python_full_version < \"3.11\" and platform_system == \"Windows\" or python_full_version >= \"3.13\"",
-    "gast; python_full_version < \"3.11\" and platform_system == \"Windows\" or python_full_version >= \"3.13\"",
+    "gast==0.4.0; python_full_version < \"3.11\" and platform_system == \"Windows\" or python_full_version >= \"3.13\"",
     "google-pasta; python_full_version < \"3.11\" and platform_system == \"Windows\" or python_full_version >= \"3.13\"",
     "grpcio; python_full_version < \"3.11\" and platform_system == \"Windows\" or python_full_version >= \"3.13\"",
     "h5py; python_full_version < \"3.11\" and platform_system == \"Windows\" or python_full_version >= \"3.13\"",
-    "keras-preprocessing; python_full_version < \"3.11\" and platform_system == \"Windows\" or python_full_version >= \"3.13\"",
-    "keras==2.8.0; python_full_version < \"3.11\" and platform_system == \"Windows\" or python_full_version >= \"3.13\"",
+    "keras==2.11.0; python_full_version < \"3.11\" and platform_system == \"Windows\" or python_full_version >= \"3.13\"",
     "libclang; python_full_version < \"3.11\" and platform_system == \"Windows\" or python_full_version >= \"3.13\"",
     "numpy; python_full_version < \"3.11\" and platform_system == \"Windows\" or python_full_version >= \"3.13\"",
     "opt-einsum; python_full_version < \"3.11\" and platform_system == \"Windows\" or python_full_version >= \"3.13\"",
-    "protobuf; python_full_version < \"3.11\" and platform_system == \"Windows\" or python_full_version >= \"3.13\"",
+    "packaging; python_full_version < \"3.11\" and platform_system == \"Windows\" or python_full_version >= \"3.13\"",
+    "protobuf==3.19.6; python_full_version < \"3.11\" and platform_system == \"Windows\" or python_full_version >= \"3.13\"",
     "setuptools; python_full_version < \"3.11\" and platform_system == \"Windows\" or python_full_version >= \"3.13\"",
     "six; python_full_version < \"3.11\" and platform_system == \"Windows\" or python_full_version >= \"3.13\"",
-    "tensorboard==2.8.0; python_full_version < \"3.11\" and platform_system == \"Windows\" or python_full_version >= \"3.13\"",
+    "tensorboard==2.11.2; python_full_version < \"3.11\" and platform_system == \"Windows\" or python_full_version >= \"3.13\"",
     "tensorflow-estimator; python_full_version < \"3.11\" and platform_system == \"Windows\" or python_full_version >= \"3.13\"",
-    "tensorflow-io-gcs-filesystem; python_full_version < \"3.11\" and platform_system == \"Windows\" or python_full_version >= \"3.13\"",
+    "tensorflow-io-gcs-filesystem; python_full_version < \"3.11\" and platform_system == \"Windows\" or python_full_version >= \"3.13\" and platform_machine != \"arm64\" or python_full_version >= \"3.13\" and platform_system != \"Darwin\"",
     "termcolor; python_full_version < \"3.11\" and platform_system == \"Windows\" or python_full_version >= \"3.13\"",
     "typing-extensions; python_full_version < \"3.11\" and platform_system == \"Windows\" or python_full_version >= \"3.13\"",
     "wrapt; python_full_version < \"3.11\" and platform_system == \"Windows\" or python_full_version >= \"3.13\"",
 ]
 files = [
-    {file = "tensorflow-2.8.1-cp310-cp310-macosx_10_14_x86_64.whl", hash = "sha256:5046dd19fc0ea05f5a0cd8ff4436c6f179dab2a49996f3ba1263a3759fff8d73"},
-    {file = "tensorflow-2.8.1-cp310-cp310-manylinux2010_x86_64.whl", hash = "sha256:2507549cb11e34a79f17ec8bb847d80afc9e71f8d8dffbe4c60baceacbeb787f"},
-    {file = "tensorflow-2.8.1-cp310-cp310-win_amd64.whl", hash = "sha256:ba44cb5384dd5a6e184cc80abb069effad3ca63ceb2a767e94c002cd4b8ea3ad"},
+    {file = "tensorflow-2.11.1-cp310-cp310-macosx_10_14_x86_64.whl", hash = "sha256:ac0e46c5de7985def49e4f688a0ca4180949a4d5dc62b89e9c6640db3c3982ba"},
+    {file = "tensorflow-2.11.1-cp310-cp310-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:45b1669c523fa6dc240688bffe79f08dfbb76bf5e23a7fe10e722ba658637a44"},
+    {file = "tensorflow-2.11.1-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:9a96595e0c068d54717405fa12f36b4a5bb0a9fc53fb9065155a92cff944b35b"},
+    {file = "tensorflow-2.11.1-cp310-cp310-win_amd64.whl", hash = "sha256:13197f18f31a52d3f2eac28743d1b06abb8efd86017f184110a1b16841b745b1"},
 ]
 
 [[package]]
@@ -3816,7 +3835,7 @@ dependencies = [
     "absl-py; python_full_version < \"3.11\" and platform_system != \"Windows\" or python_full_version >= \"3.11\" and python_full_version < \"3.13\"",
     "astunparse; python_full_version < \"3.11\" and platform_system != \"Windows\" or python_full_version >= \"3.11\" and python_full_version < \"3.13\"",
     "flatbuffers; python_full_version < \"3.11\" and platform_system != \"Windows\" or python_full_version >= \"3.11\" and python_full_version < \"3.13\"",
-    "gast; python_full_version < \"3.11\" and platform_system != \"Windows\" or python_full_version >= \"3.11\" and python_full_version < \"3.13\"",
+    "gast==0.6.0; python_full_version < \"3.11\" and platform_system != \"Windows\" or python_full_version >= \"3.11\" and python_full_version < \"3.13\"",
     "google-pasta; python_full_version < \"3.11\" and platform_system != \"Windows\" or python_full_version >= \"3.11\" and python_full_version < \"3.13\"",
     "grpcio; python_full_version < \"3.11\" and platform_system != \"Windows\" or python_full_version >= \"3.11\" and python_full_version < \"3.13\"",
     "h5py; python_full_version < \"3.11\" and platform_system != \"Windows\" or python_full_version >= \"3.11\" and python_full_version < \"3.13\"",
@@ -3826,7 +3845,7 @@ dependencies = [
     "numpy; python_full_version < \"3.11\" and platform_system != \"Windows\" or python_full_version >= \"3.11\" and python_full_version < \"3.13\"",
     "opt-einsum; python_full_version < \"3.11\" and platform_system != \"Windows\" or python_full_version >= \"3.11\" and python_full_version < \"3.13\"",
     "packaging; python_full_version < \"3.11\" and platform_system != \"Windows\" or python_full_version >= \"3.11\" and python_full_version < \"3.13\"",
-    "protobuf; python_full_version < \"3.11\" and platform_system != \"Windows\" or python_full_version >= \"3.11\" and python_full_version < \"3.13\"",
+    "protobuf==5.29.3; python_full_version < \"3.11\" and platform_system != \"Windows\" or python_full_version >= \"3.11\" and python_full_version < \"3.13\"",
     "requests; python_full_version < \"3.11\" and platform_system != \"Windows\" or python_full_version >= \"3.11\" and python_full_version < \"3.13\"",
     "setuptools; python_full_version < \"3.11\" and platform_system != \"Windows\" or python_full_version >= \"3.11\" and python_full_version < \"3.13\"",
     "six; python_full_version < \"3.11\" and platform_system != \"Windows\" or python_full_version >= \"3.11\" and python_full_version < \"3.13\"",
@@ -3870,10 +3889,10 @@ files = [
 
 [[package]]
 name = "tensorflow-estimator"
-version = "2.8.0"
+version = "2.11.0"
 summary = ""
 files = [
-    {file = "tensorflow_estimator-2.8.0-py2.py3-none-any.whl", hash = "sha256:bee8e0520c60ae7eaf6ca8cb46c5a9f4b45725531380db8fbe38fcb48478b6bb"},
+    {file = "tensorflow_estimator-2.11.0-py2.py3-none-any.whl", hash = "sha256:ea3b64acfff3d9a244f06178c9bdedcbdd3f125b67d0888dba8229498d06468b"},
 ]
 
 [[package]]

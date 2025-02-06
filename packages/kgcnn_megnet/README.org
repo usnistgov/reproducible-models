@@ -30,15 +30,24 @@ For now I move ahead with option 4. I copy all pip deps from environment.yml,
 remove version info, and set requires_python = ">=3.8". This allows things to be
 more readily run across varied software versions.
 ** Resolving errors
-numba can't find tbb
+- numba can't find tbb
+    patchelf ignore
 
-rdkit can't find libXrender, libX11, libXext
+- rdkit can't find libXrender, libX11, libXext
+    add to propagatedBuildInputs
 
-ml-dtypes doesn't list numpy as a dependency?
+- ml-dtypes doesn't list numpy as a dependency?
+    put in py dependencies
 
-tensorflow-io-gcs can't find libtensorflow_framework
-tensorflow-addons can't find libtensorflow_framework
+- tensorflow-io-gcs can't find libtensorflow_framework
+    patchelf ignore (circular dependency?)
 
+- tensorflow-addons can't find libtensorflow_framework
+    put in py dependencies
+
+
+now the dev env builds, but it used a very old version of kgcnn that has a different api.
+updating pyproject.toml to say at least the one in environment.yml
 
 
 

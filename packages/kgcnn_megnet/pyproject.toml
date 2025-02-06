@@ -51,7 +51,7 @@ dependencies = [
   "joblib",
   "keras",
   "keras-tuner",
-  "kgcnn",
+  "kgcnn >= 3.0.1",
   "kiwisolver",
   "kt-legacy",
   "latexcodec",
