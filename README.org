@@ -72,6 +72,29 @@ non-NFS location. On a login node (or wherever can write to the non-NFS
 directory) use nix commands to ensure the needed devShell/build/etc is in the
 store, then nix commands on a compute node can be run with =nix --offline ...=.
 
+
+*WIP: still need to initialize + symlink tarball-cache*
+#+begin_src sh
+LOCAL_DIR="/toolbox/${USER}/user_nix"
+LOCAL_VAR_DIR="/working/${USER}/user_nix/var"
+mkdir -p "${LOCAL_DIR}/"{bin,nix,nix/store,.cache/nix}
+mkdir -p "${LOCAL_VAR_DIR}"
+ln -s "${LOCAL_VAR_DIR}" "${LOCAL_DIR}/nix/var"
+echo "export PATH=${LOCAL_DIR}/bin:\$PATH" >> ~/.bashrc
+curl -L https://hydra.nixos.org/job/nix/maintenance-2.24/buildStatic.nix.x86_64-linux/latest/download-by-type/file/binary-dist  > ${LOCAL_DIR}/bin/nix
+chmod +x ${LOCAL_DIR}/bin/nix
+mkdir -p ~/.config/nix
+cat >> ~/.config/nix/nix.conf << EOF
+store = ${LOCAL_DIR}
+extra-experimental-features = nix-command flakes
+auto-optimise-store = true
+use-sqlite-wal = false
+substituters = https://cache.nixos.org https://nix-community.cachix.org
+trusted-public-keys = cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY= nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs=
+EOF
+#TODO: setup tarball-cache
+#+end_src
+
 * Development
 ** For packaging a model
 This section is currently focused on packaging existing models in [[https://github.com/usnistgov/jarvis_leaderboard][jarvis_leaderboard]].
