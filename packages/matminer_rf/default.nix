@@ -10,6 +10,7 @@
   ];
 
   deps = {nixpkgs, ...}: {
+    #FIXME: We need to make sure the ~/.cache/jarvis-tools directory exists!
     python = nixpkgs.python310;
     # 1. use nix store path for benchmarks
     # 2. add store_dir param to data, get_request_data commands to avoid writing to site_packages

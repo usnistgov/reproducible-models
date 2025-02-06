@@ -38,6 +38,8 @@
     '';
   };
 
+  # TODO: Do these need to be changed based on the system?
+  # FIXME: lightgbm on osx will look for openmp in wrong places
   pdm.lockfile = ./pdm.lock;
   pdm.pyproject = ./pyproject.toml;
 
