@@ -1,0 +1,29 @@
+#+title: Readme
+Reproducing [[https://github.com/usnistgov/jarvis_leaderboard/tree/main/jarvis_leaderboard/contributions/kgcnn_coNGN][kgcnn_coNGN]]
+
+* DONE Environment setup
+This is documenting the effort required to write the nix derivation for the environment.
+** information in repo: (timing removed)
+environment.yml same as kgcnn_megnet except that tensorflow_addons is missing
+oddly uv doesn't want to resolve the lock file unless I add it
+
+I noticed I get a different lock file than kgcnn_megnet, which I locked yesterday.
+Though both packages produce identical lock files when ran one after the other today.
+
+I will keep them in sync for now in order to reuse cache.
+
+Works.
+
+* IN-PROGRESS Does environment successfully setup on other systems
+
+  - [X] Ubuntu laptop (CPU)
+  - [ ] NixOS laptop (CPU)
+  - [ ] Colab (CPU)
+  - [ ] Colab (T4 GPU)
+  - [ ] Cluster (CPU)
+  - [ ] Cluster (GPU)
+
+* TODO Are results the same?
+** as original submission
+** separate runs in new env
+** new env, different systems
