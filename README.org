@@ -40,7 +40,7 @@ variables and paths appropriately rather than using the install script above.
 
 Other potential options include [[https://github.com/DavHau/nix-portable][nix-portable]] and [[https://github.com/noamraph/nixsa][nixsa]].
 
-If the nix store and/or $XDG_CACHE_DIR (default ~/.cache) are on filesystems
+If the nix store and/or $XDG_DATA_HOME (default ~/.cache) are on filesystems
 which perform poorly when many small files are created (e.g. NFS) things will be
 quite slow. However, some files in =~/.cache/nix= as well as =nix/var= must be
 writable to use nix at all (even after software is built). If high performance
@@ -48,14 +48,14 @@ file systems are only able to be written to from certain nodes, but are
 read-only from compute nodes we can set the nix =store= option to the fast
 filesystem, and create appropriate symlinks to the needed writable paths.
 
-*WARNING: needs testing*
+*WARNING: the following is not well tested*
 #+begin_src sh
 FAST_DIR="/toolbox/${USER}/user_nix"
 NFS_DIR="/working/${USER}/user_nix"
 mkdir -p "${FAST_DIR}/"{bin,nix,nix/store,.cache/nix}
 mkdir -p "${NFS_DIR}"{nix,nix/var,.cache/nix}
 ln -s "${NFS_DIR}/nix/var" "${FAST_DIR}/nix/var"
-ln -s "${NFS_DIR}/.cache/nix" "${HOME}/.cache/nix"
+ln -s "${NFS_DIR}/.cache/nix" "${XDG_CACHE_HOME:-${HOME}/.cache}"
 git init --bare --quiet "${FAST_DIR}/.cache/nix/tarball-cache"
 ln -s "${FAST_DIR}/.cache/nix/tarball-cache" "${NFS_DIR}/.cache/nix/tarball-cache"
 echo "export PATH=${FAST_DIR}/bin:\$PATH" >> ~/.bashrc
