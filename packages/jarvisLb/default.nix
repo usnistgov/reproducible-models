@@ -19,7 +19,7 @@
       mkdir -p $out
       cat ${jarvisLeaderboard}/jarvis_leaderboard/jarvis_populate_data.py \
        | sed -E 's|import jarvis_leaderboard||g' \
-       | sed -E 's|jarvis_leaderboard\.__path__[0]|${jarvisLeaderboard}/jarvis_leaderboard|g' \
+       | sed -E 's|jarvis_leaderboard\.__path__\[0\]|"${jarvisLeaderboard}/jarvis_leaderboard"|g' \
        | sed -E 's| data\((.*)\)| data(\1, store_dir=os.path.join(os.environ.get("XDG_CACHE_HOME", os.path.expanduser("~/.cache")), "jarvis-tools"))|g' \
        > $out/jarvis_populate_data.py
     '';

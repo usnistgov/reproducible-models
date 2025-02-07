@@ -37,6 +37,7 @@
         projectRootFile = "flake.nix";
         packagesDir = ./packages;
         packageSets.nixpkgs = nixpkgs.legacyPackages.${system};
+        packageSets.self.packages = self.packages.${system};
         specialArgs.jarvisLeaderboard = jarvisLeaderboard;
       });
     apps = eachSystem (
