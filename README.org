@@ -198,7 +198,7 @@ TODO: fill in appropriate steps for comparing model results.
 | [[./packages/cfid_chem/README.org][cfid_chem]]        | ✅   | 🚧           | 🚧          | 🚧                    |
 | [[./packages/kgcnn_coGN/README.org][kgcnn_coGN]]       | ✅   | 🚧           | 🚧          | 🚧                    |
 | [[./packages/cfid/README.org][cfid]]             | ✅   | 🚧           | 🚧          | 🚧                    |
-| [[https://github.com/usnistgov/jarvis_leaderboard/tree/main/jarvis_leaderboard/contributions/kgcnn_cgcnn][kgcnn_cgcnn]]      | 🚧   | 🚧           | 🚧          | 🚧                    |
+| [[./packages/kgcnn_cgcnn/README.org][kgcnn_cgcnn]]      | ✅   | 🚧           | 🚧          | 🚧                    |
 | [[./packages/kgcnn_schnet/README.org][kgcnn_schnet]]     | ✅   | 🚧           | 🚧          | 🚧                    |
 
 🚧 = not started
