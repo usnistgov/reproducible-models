@@ -57,11 +57,11 @@
 
     rdkit.mkDerivation.propagatedBuildInputs = config.deps.xorgDeps;
 
-    ml-dtypes.buildPythonPackage.dependencies= [config.public.config.groups.default.packages.numpy."1.26.4".public];
+    ml-dtypes.buildPythonPackage.dependencies= [config.public.config.groups.default.packages.numpy."1.24.3".public];
 
     tensorflow-io-gcs-filesystem.env.autoPatchelfIgnoreMissingDeps = ["libtensorflow_framework.so.2"];
     #tensorflow-io-gcs-filesystem.mkDerivation.propagatedBuildInputs = [config.public.pyEnv.pkgs.tensorflow];
 
-    tensorflow-addons.buildPythonPackage.dependencies = [config.public.config.groups.default.packages.tensorflow."2.18.0".public];
+    tensorflow-addons.buildPythonPackage.dependencies = [config.public.config.groups.default.packages.tensorflow."2.12.1".public];
   };
 }

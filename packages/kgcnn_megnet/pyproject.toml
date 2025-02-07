@@ -49,7 +49,7 @@ dependencies = [
   "jax",
   "jinja2",
   "joblib",
-  "keras",
+  "keras==2.12.0",
   "keras-tuner",
   "kgcnn >= 3.0.1",
   "kiwisolver",

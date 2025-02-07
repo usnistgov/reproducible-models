@@ -49,6 +49,24 @@ more readily run across varied software versions.
 now the dev env builds, but it used a very old version of kgcnn that has a different api.
 updating pyproject.toml to say at least the one in environment.yml
 
+had to package the a script from the root of the jarvis_leaderboard repo which is called as a subprocess in main script
+
+Also patched in which task to do (really just un-commented a line)
+
+Now have runtime error
+#+begin_example
+  File "/nix/store/y37kbm98ynrr610k9mxrn8il25x6gmd9-runkgcnn_megnetPatched/run.py", line 183, in <module>
+    scaled_mae_metric = ScaledMeanAbsoluteError(scaler.get_scaling().shape, name="scaled_mean_absolute_error")
+  File "/nix/store/6r8lzzxwcg1ml0ailq1jj63pm81qiid6-python3-3.10.15-env/lib/python3.10/site-packages/kgcnn/metrics/metrics.py", line 13,
+ in __init__
+    self.scale = self.add_weight(shape=scaling_shape,
+TypeError: Metric.add_weight() got an unexpected keyword argument 'synchronization'
+#+end_example
+
+Seems to be due to the script kgcnn needing an older version of keras (which
+must have not been specified). I'm not sure what versions of keras is
+compatible in general so for now I pin it to the version specified in
+environment.yml.
 
 
 
