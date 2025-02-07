@@ -200,7 +200,7 @@ TODO: fill in appropriate steps for comparing model results.
 
 | model            | runs? | have results? | agree w/ db? | agree between systems? |
 |------------------+-------+---------------+--------------+------------------------|
-| [[https://github.com/usnistgov/jarvis_leaderboard/tree/main/jarvis_leaderboard/contributions/kgcnn_megnet][kgcnn_megnet]]     | 🚧   | 🚧           | 🚧          | 🚧                    |
+| [[./packages/kgcnn_megnet/README.org][kgcnn_megnet]]     | ✅   | 🚧           | 🚧          | 🚧                    |
 | [[https://github.com/usnistgov/jarvis_leaderboard/tree/main/jarvis_leaderboard/contributions/alignn_model][alignn_model]]     | ⏳   | 🚧           | 🚧          | 🚧                    |
 | [[./packages/matminer_rf/README.org][matminer_rf]]      | ✅   | 🚧           | 🚧          | 🚧                    |
 | [[./packages/matminer_xgboost/README.org][matminer_xgboost]] | ✅   | 🚧           | 🚧          | 🚧                    |
