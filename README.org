@@ -194,7 +194,7 @@ TODO: fill in appropriate steps for comparing model results.
 | [[https://github.com/usnistgov/jarvis_leaderboard/tree/main/jarvis_leaderboard/contributions/matminer_lgbm][matminer_lgbm]]    | ✅   | 🚧           | 🚧          | 🚧                    |
 | [[./packages/kgcnn_coNGN/README.org][kgcnn_coNGN]]      | ✅   | 🚧           | 🚧          | 🚧                    |
 | [[https://github.com/usnistgov/jarvis_leaderboard/tree/main/jarvis_leaderboard/contributions/matformer][matformer]]        | 🚧   | 🚧           | 🚧          | 🚧                    |
-| [[./packages/kgcnn_dimenetPP/README.org][kgcnn_dimenetPP]]  | ✅    | 🚧           | 🚧          | 🚧                    |
+| [[./packages/kgcnn_dimenetPP/README.org][kgcnn_dimenetPP]]  | ✅   | 🚧           | 🚧          | 🚧                    |
 | [[./packages/cfid_chem/README.org][cfid_chem]]        | ✅   | 🚧           | 🚧          | 🚧                    |
 | [[https://github.com/usnistgov/jarvis_leaderboard/tree/main/jarvis_leaderboard/contributions/kgcnn_coGN][kgcnn_coGN]]       | 🚧   | 🚧           | 🚧          | 🚧                    |
 | [[./packages/cfid/README.org][cfid]]             | ✅   | 🚧           | 🚧          | 🚧                    |
