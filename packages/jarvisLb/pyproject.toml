@@ -1,0 +1,12 @@
+[build-system]
+requires = [ "setuptools" ]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "jarvis_leaderboard_scripts"
+description = "make jarvis leaderboard scripts usable outside the repo"
+version = "0.1.0"
+dependencies = [
+  "jarvis-tools"
+]
+requires-python = ">=3.8"
