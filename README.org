@@ -10,7 +10,6 @@ On a system with nix installed and flakes enabled you can run the following:
 - run model script :: =nix run github:jrbp/reproducible_ml#$MODEL=
 - create symlink to package in ./result :: =nix build github:jrbp/reproducible_ml#$MODEL=
 
-
 ** Installing Nix
 
 Official installation instructions for the 'Nix: the package manager' are available at https://nixos.org/download/.
@@ -28,26 +27,43 @@ echo "extra-experimental-features = nix-command flakes" >> ~/.config/nix/nix.con
 The official installation instructions require root access to, at minimum, initialize the =/nix= directory where all packages and derivations are stored.
 While it is possible to use a different path this would mean you can't use cached binaries.
 
-*** Notes for systems with limited permissions and/or NFS
+*** Notes for HPC systems with limited permissions and/or NFS
 
+*Consider speaking with your sysadmin about available options before using what follows*
 
-*WARNING: consider speaking with your sysadmin about available options before using what follows*
-
-On linux systems where =/nix= can not be created setting the =store= option in
+On linux systems where =/nix= can not be created, setting the =store= option in
 your =~/.config/nix/nix.conf= will instruct nix to use the specified directory
-instead (mounting it to =/nix= via mount+user namespaces). More information on this is available in the [[https://nix.dev/manual/nix/2.24/store/types/local-store][local store section of the Nix manual]].
-Other options include [[https://github.com/DavHau/nix-portable][nix-portable]] and [[https://github.com/noamraph/nixsa][nixsa]].
+instead (mounting it to =/nix= via mount+user namespaces). More information on
+this is available in the [[https://nix.dev/manual/nix/2.24/store/types/local-store][local store section of the Nix manual]].
+One can use a [[https://hydra.nixos.org/job/nix/maintenance-2.24/buildStatic.nix.x86_64-linux/latest/download-by-type/file/binary-dist][static binary from the hydra CI]], and configure environment
+variables and paths appropriately rather than using the install script above.
 
-The following will set up such an installation for an x86_64 linux system where the shell is bash:
+Other potential options include [[https://github.com/DavHau/nix-portable][nix-portable]] and [[https://github.com/noamraph/nixsa][nixsa]].
+
+If the nix store and/or $XDG_CACHE_DIR (default ~/.cache) are on filesystems
+which perform poorly when many small files are created (e.g. NFS) things will be
+quite slow. However, some files in =~/.cache/nix= as well as =nix/var= must be
+writable to use nix at all (even after software is built). If high performance
+file systems are only able to be written to from certain nodes, but are
+read-only from compute nodes we can set the nix =store= option to the fast
+filesystem, and create appropriate symlinks to the needed writable paths.
+
+*WARNING: needs testing*
 #+begin_src sh
-LOCAL_DIR="/toolbox/${USER}/user_nix"
-mkdir -p "${LOCAL_DIR}/"{bin,nix/var/nix,nix/store}
-echo "export PATH=${LOCAL_DIR}/bin:\$PATH" >> ~/.bashrc
-curl -L https://hydra.nixos.org/job/nix/maintenance-2.24/buildStatic.nix.x86_64-linux/latest/download-by-type/file/binary-dist  > ${LOCAL_DIR}/bin/nix
-chmod +x ${LOCAL_DIR}/bin/nix
+FAST_DIR="/toolbox/${USER}/user_nix"
+NFS_DIR="/working/${USER}/user_nix"
+mkdir -p "${FAST_DIR}/"{bin,nix,nix/store,.cache/nix}
+mkdir -p "${NFS_DIR}"{nix,nix/var,.cache/nix}
+ln -s "${NFS_DIR}/nix/var" "${FAST_DIR}/nix/var"
+ln -s "${NFS_DIR}/.cache/nix" "${HOME}/.cache/nix"
+git init --bare --quiet "${FAST_DIR}/.cache/nix/tarball-cache"
+ln -s "${FAST_DIR}/.cache/nix/tarball-cache" "${NFS_DIR}/.cache/nix/tarball-cache"
+echo "export PATH=${FAST_DIR}/bin:\$PATH" >> ~/.bashrc
+curl -L https://hydra.nixos.org/job/nix/maintenance-2.24/buildStatic.nix.x86_64-linux/latest/download-by-type/file/binary-dist  > ${FAST_DIR}/bin/nix
+chmod +x ${FAST_DIR}/bin/nix
 mkdir -p ~/.config/nix
 cat >> ~/.config/nix/nix.conf << EOF
-store = ${LOCAL_DIR}
+store = ${FAST_DIR}
 extra-experimental-features = nix-command flakes
 auto-optimise-store = true
 use-sqlite-wal = false
@@ -56,44 +72,14 @@ trusted-public-keys = cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDS
 EOF
 #+end_src
 
-You may want to test that it's working by running:
-
+You may want to test that it's working by running from a system where $FAST_DIR is writable:
 #+begin_src sh
 source ~/.bashrc # ensure the nix binary is in your path
 nix run nixpkgs#hello
 #+end_src
 
-If the nix store and/or $XDG_CACHE_DIR (default ~/.cache) are on NFS things will
-be quite slow. If on an HPC system where the only available non-NFS systems are
-not writable on compute nodes. We can work around this by making
-$LOCAL_DIR/nix/var a symlink to some (possibly NFS) directory with write
-permissions and making $XDG_CACHE_DIR/nix/tarball-cache a symlink to some
-non-NFS location. On a login node (or wherever can write to the non-NFS
-directory) use nix commands to ensure the needed devShell/build/etc is in the
-store, then nix commands on a compute node can be run with =nix --offline ...=.
-
-
-*WIP: still need to initialize + symlink tarball-cache*
-#+begin_src sh
-LOCAL_DIR="/toolbox/${USER}/user_nix"
-LOCAL_VAR_DIR="/working/${USER}/user_nix/var"
-mkdir -p "${LOCAL_DIR}/"{bin,nix,nix/store,.cache/nix}
-mkdir -p "${LOCAL_VAR_DIR}"
-ln -s "${LOCAL_VAR_DIR}" "${LOCAL_DIR}/nix/var"
-echo "export PATH=${LOCAL_DIR}/bin:\$PATH" >> ~/.bashrc
-curl -L https://hydra.nixos.org/job/nix/maintenance-2.24/buildStatic.nix.x86_64-linux/latest/download-by-type/file/binary-dist  > ${LOCAL_DIR}/bin/nix
-chmod +x ${LOCAL_DIR}/bin/nix
-mkdir -p ~/.config/nix
-cat >> ~/.config/nix/nix.conf << EOF
-store = ${LOCAL_DIR}
-extra-experimental-features = nix-command flakes
-auto-optimise-store = true
-use-sqlite-wal = false
-substituters = https://cache.nixos.org https://nix-community.cachix.org
-trusted-public-keys = cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY= nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs=
-EOF
-#TODO: setup tarball-cache
-#+end_src
+To use packages after they have been built to $FAST_DIR/nix/store from locations
+where $FAST_DIR is read only you can use =nix --offline <rest of command>=.
 
 * Development
 ** For packaging a model
