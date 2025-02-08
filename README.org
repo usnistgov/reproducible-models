@@ -1,6 +1,8 @@
 #+title: Readme
 Nix derivations for reproducing machine learning model environments using [[https://github.com/nix-community/dream2nix][dream2nix]].
 
+🚧 This repo is in an early stage of development. Proceed with caution. 🚧
+
 * Usage
 Each $MODEL has a directory of the same name under =./packages/=.
 
