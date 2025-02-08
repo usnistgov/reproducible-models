@@ -40,7 +40,7 @@ variables and paths appropriately rather than using the install script above.
 
 Other potential options include [[https://github.com/DavHau/nix-portable][nix-portable]] and [[https://github.com/noamraph/nixsa][nixsa]].
 
-If the nix store and/or $XDG_DATA_HOME (default ~/.cache) are on filesystems
+If the nix store and/or $XDG_CACHE_HOME (default ~/.cache) are on filesystems
 which perform poorly when many small files are created (e.g. NFS) things will be
 quite slow. However, some files in =~/.cache/nix= as well as =nix/var= must be
 writable to use nix at all (even after software is built). If high performance
