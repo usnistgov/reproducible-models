@@ -10,6 +10,12 @@ On a system with nix installed and flakes enabled you can run the following:
 - run model script :: =nix run github:jrbp/reproducible_ml#$MODEL=
 - create symlink to package in ./result :: =nix build github:jrbp/reproducible_ml#$MODEL=
 
+*Note: Some models currently try to download training data to ~/.cache/jarvis_leaderboard. You may need to make this directory before running to avoid errors.*
+
+TODO: package training data as a runtime dependency
+
+TODO: GPU instructions
+
 ** Installing Nix
 
 Official installation instructions for the 'Nix: the package manager' are available at https://nixos.org/download/.
@@ -79,7 +85,11 @@ nix run nixpkgs#hello
 #+end_src
 
 To use packages after they have been built to $FAST_DIR/nix/store from locations
-where $FAST_DIR is read only you can use =nix --offline <rest of command>=.
+where $FAST_DIR is read-only you can use =nix --offline <rest of command>=.
+
+One may wish to
+
+
 
 * Development
 ** For packaging a model
