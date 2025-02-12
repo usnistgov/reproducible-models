@@ -12,10 +12,6 @@ On a system with nix installed and flakes enabled you can run the following:
 - run model script :: =nix run github:jrbp/reproducible_ml#$MODEL=
 - create symlink to package in ./result :: =nix build github:jrbp/reproducible_ml#$MODEL=
 
-*Note: Some models currently try to download training data to ~/.cache/jarvis_leaderboard. You may need to make this directory before running to avoid errors.*
-
-TODO: package training data as a runtime dependency
-
 TODO: GPU instructions
 
 ** Installing Nix
