@@ -14,6 +14,16 @@ On a system with nix installed and flakes enabled you can run the following:
 
 TODO: GPU instructions
 
+NOTE: While the repo is private and if you have appropriate ssh keys set up we instead run
+
+=nix build git+ssh://git@github.com/jrbp/reproducible_ml#$MODEL=
+
+or just use a local copy with
+
+=nix build /path/to/repo#$MODEL=
+
+the same applies to =dev= and =run=
+
 ** Installing Nix
 
 Official installation instructions for the 'Nix: the package manager' are available at https://nixos.org/download/.
@@ -85,9 +95,44 @@ nix run nixpkgs#hello
 To use packages after they have been built to $FAST_DIR/nix/store from locations
 where $FAST_DIR is read-only you can use =nix --offline <rest of command>=.
 
-One may wish to
+For example you may want a workflow like the following:
+  On a frontend node with internet access + $FAST_DIR write permissions run
 
+#+begin_src sh
+cd $WORK_DIR
+nix build github:jrbp/reproducible_ml#$MODEL
+#+end_src
+to create a symlink in $WORK_DIR called =result= which links to the $MODEL run script.
 
+Then on the compute node (either interactively or in a submission script) we enter a shell in which the namespace mounts are active and then run the $MODEL script:
+
+#+begin_src sh
+nix --offline shell nixpkgs#nix --command "${WORK_DIR}/result/bin/cfid_chem"
+#+end_src
+
+Note that some of these jobs do a lot of unpacking of files in $(pwd) so it you
+usually want to run them from a fast filesystem
+
+#+begin_src sh
+#!/bin/bash
+#SBATCH --partition=serial             # -p, first available from the list of partitions
+#SBATCH --time=2:00:00               # -t, time (hh:mm:ss or dd-hh:mm:ss)
+#SBATCH --nodes=1                     # -N, total number of machines
+#SBATCH --job-name=cfid_chem          # -J, for your records
+
+# cfid_chem appears to be serial?
+#export OMP_NUM_THREADS=${SLURM_CPUS_PER_TASK}
+
+model=cfid_chem
+workdir="/working/${USER}/reproducible_ml_scratch/${model}"
+result_dir="${workdir}/run_results"
+mkdir -p $result_dir
+cd $(mktemp -d)
+echo $(hostname) >> "${result_dir}/runinfo"
+echo $(pwd) >> "${result_dir}/runinfo"
+nix --offline shell nixpkgs#nix --command "${workdir}/result/bin/${model}"
+cp *.csv.zip  "${result_dir}/"
+#+end_src
 
 * Development
 ** For packaging a model
