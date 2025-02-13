@@ -41,6 +41,9 @@ To enable flakes for just the current user run:
 echo "extra-experimental-features = nix-command flakes" >> ~/.config/nix/nix.conf
 #+end_src
 
+While nix itself generally runs on macOS we've seen some issues with some models
+and are currently just targeting x86_64-linux, though you're welcome to try.
+
 The official installation instructions require root access to, at minimum, initialize the =/nix= directory where all packages and derivations are stored.
 While it is possible to use a different path this would mean you can't use cached binaries.
 
