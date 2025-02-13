@@ -12,8 +12,6 @@ On a system with nix installed and flakes enabled you can run the following:
 - run model script :: =nix run github:jrbp/reproducible_ml#$MODEL=
 - create symlink to package in ./result :: =nix build github:jrbp/reproducible_ml#$MODEL=
 
-TODO: GPU instructions
-
 NOTE: While the repo is private and if you have appropriate ssh keys set up we instead run
 
 =nix build git+ssh://git@github.com/jrbp/reproducible_ml#$MODEL=
@@ -23,6 +21,11 @@ or just use a local copy with
 =nix build /path/to/repo#$MODEL=
 
 the same applies to =dev= and =run=
+
+** Usage TODOs
+- [ ] implement selection of model benchmark e.g. =nix run .#kgcnn_megnet -- -m exfoliation_energy=
+- [ ] implement cli option for a quick test run e.g. =nix run .#kgcnn_megnet -- -t=
+- [ ] GPU options/instructions ([[https://github.com/nix-community/nixGL][nixGL]]?, [[github:numtide/nix-gl-host][nix-gl-host]]?, dream2nix overrides?)
 
 ** Installing Nix
 
@@ -138,6 +141,11 @@ cp *.csv.zip  "${result_dir}/"
 ** For packaging a model
 This section is currently focused on packaging existing models in [[https://github.com/usnistgov/jarvis_leaderboard][jarvis_leaderboard]].
 
+As these models were not submitted with the intent that environments, training,
+and inference could all be run automatically in a unified way there can be a
+fair bit of work to get them working. As we adapt these submissions we should
+consider some desirable suggestions for future submissions (e.g. standard cli args or envvars for things like test runs, selecting properties, input/output paths for data and inclusion of a pyproject.toml file).
+
 The following assumes your current working directory is in the repo root (the directory containing this file).
 
 *** Step 1: initialize directory in ./packages for the model, and ensure it is tracked by git
@@ -218,6 +226,9 @@ TODO: gpu information
 
 *** Step 4: Run the model
 try =nix run .#$MODEL= to see if the main script works.
+
+If runtime scripts need patching see [[https://github.com/jrbp/reproducible_ml/tree/patch_kgcnn-megnet/packages/kgcnn_megnet#patching-the-script-and-some-general-notes-for-use-with-other-models][notes on patching kgcnn_megnet]] (which are
+currently in another branch).
 
 Adjust environment+script as needed.
 
