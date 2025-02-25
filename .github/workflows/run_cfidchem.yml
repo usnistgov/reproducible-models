@@ -9,3 +9,8 @@ jobs:
       with:
         github_access_token: ${{ secrets.GITHUB_TOKEN }}
     - run: nix run .#cfid_chem
+    - name: Upload cfid_chem artifacts
+      uses: actions/upload-artifact@v4
+      with:
+        name: cfid-chem-output
+        path: *.csv.zip
