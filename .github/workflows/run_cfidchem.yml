@@ -13,4 +13,4 @@ jobs:
       uses: actions/upload-artifact@v4
       with:
         name: cfid-chem-output
-        path: *.csv.zip
+        path: SinglePropertyPrediction-test-exfoliation_energy-dft_3d-AI-mae.csv.zip
