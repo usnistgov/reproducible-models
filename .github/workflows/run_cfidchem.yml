@@ -1,0 +1,11 @@
+name: runCfidChem
+on: workflow_dispatch
+jobs:
+  runcfidchem:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - uses: cachix/install-nix-action@v27
+      with:
+        github_access_token: ${{ secrets.GITHUB_TOKEN }}
+    - run: nix run .#cfid_chem
