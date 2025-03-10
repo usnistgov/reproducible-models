@@ -16,15 +16,9 @@
     # TODO: better matching of call to 'data', this appears a bit dangerous
     jarvis-db-cache = self.packages.jarvis-db-cache;
     # NOTE: ^#props line is to make it run only exfoliation energy benchmark
-    runcfid_chemPatched = nixpkgs.runCommand "runcfid_chemPatched" {} ''
+    runcfid_chemPatched = nixpkgs.runCommand "cfid_chemPatched" {} ''
       mkdir -p $out
-      cat ${jarvisLeaderboard}/jarvis_leaderboard/contributions/cfid_chem/run.py \
-       | sed -E 's|^#props(.*)|props\1|g' \
-       | sed -E 's|../../dataset|${jarvisLeaderboard}/jarvis_leaderboard/benchmarks|g' \
-       | sed -E 's|get_request_data\((.*)\)$|get_request_data(\1, store_dir=os.environ.get("JARVIS_STORE_DIR", os.path.expanduser("~/.cache/jarvis-tools")))|g' \
-       | sed -E 's| data\((.*)\)$| data(\1, store_dir=os.environ.get("JARVIS_STORE_DIR", os.path.expanduser("~/.cache/jarvis-tools")))|g' \
-       | sed -E 's|\(data\((.*)\)\)|(data(\1, store_dir=os.environ.get("JARVIS_STORE_DIR", os.path.expanduser("~/.cache/jarvis-tools"))))|g' \
-       > $out/run.py
+      cp ${./src/run.py} $out/run.py
     '';
   };
 
