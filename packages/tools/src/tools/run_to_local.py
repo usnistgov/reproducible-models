@@ -12,18 +12,23 @@ import subprocess
 from pathlib import Path
 
 
-def run_to_local(model_name):
+def run_to_local(model_name, patch_dirs=False):
     """
-    Copy run.py from jarvisLeaderboard to a local package and update imports and paths.
+    Copy run.py from jarvisLeaderboard to a local package and optionally patch it.
     
-    This function:
-    1. Creates a src directory in the package
-    2. Copies run.py from jarvisLeaderboard
-    3. Updates the run.py to use environment variables for data paths
-    4. Updates default.nix to use the local copy
+    This function performs two distinct operations:
+    1. Copy operation (always done):
+       - Creates a src directory in the package
+       - Copies run.py from jarvisLeaderboard without changes
+       - Updates default.nix to use the local copy
+       
+    2. Patch operation (only when patch_dirs=True):
+       - Updates the run.py to use environment variables for data paths
+       - Modifies default.nix to set environment variables
     
     Args:
         model_name: Name of the model package (e.g., "cfid", "kgcnn_megnet")
+        patch_dirs: If True, also patch the directories and data calls in run.py
     
     Returns:
         bool: True if successful, False otherwise
@@ -69,66 +74,94 @@ def run_to_local(model_name):
     # Create src directory
     os.makedirs(pkg_src_path, exist_ok=True)
     
-    # Copy run.py
-    shutil.copy2(jl_run_path, pkg_run_path)
+    # Only copy and change permissions if the file doesn't exist yet
+    # This avoids overwriting local changes when running with --patch_dirs
+    if not os.path.exists(pkg_run_path):
+        print(f"Copying {jl_run_path} to {pkg_run_path}...")
+        shutil.copy2(jl_run_path, pkg_run_path)
+        
+        # Make the file writable
+        os.chmod(pkg_run_path, 0o644)
+    else:
+        print(f"File {pkg_run_path} already exists, skipping copy...")
     
-    # Make the file writable
-    os.chmod(pkg_run_path, 0o644)
-    
-    # Update run.py
-    print(f"Updating {pkg_run_path}...")
-    
-    with open(pkg_run_path, 'r') as f:
-        content = f.read()
-    
-    # Update data imports to use store_dir
-    content = re.sub(
-        r'(data\([\'"][\w_]+[\'"]\))', 
-        r'data(\1, store_dir=os.environ.get("JARVIS_STORE_DIR", os.path.expanduser("~/.cache/jarvis-tools")))', 
-        content
-    )
-    
-    # Update json_zip paths
-    content = re.sub(
-        r'[\'"]\.\.\/\.\.\/dataset\/(.+?)\.json\.zip[\'"]',
-        r'os.environ.get("JARVIS_BENCHMARKS_DIR", "../../dataset") + \'/\1.json.zip\'',
-        content
-    )
-    
-    with open(pkg_run_path, 'w') as f:
-        f.write(content)
-    
-    # Update default.nix
+    # Update default.nix only if file doesn't exist or we're not in patch mode
     default_nix_path = os.path.join(pkg_path, "default.nix")
     
-    if os.path.exists(default_nix_path):
-        print(f"Updating {default_nix_path}...")
+    if os.path.exists(default_nix_path) and (not os.path.exists(pkg_run_path) or not patch_dirs):
+        print(f"Updating {default_nix_path} to use local run.py...")
         with open(default_nix_path, 'r') as f:
             default_nix = f.read()
         
-        # Update runcfidPatched to use local file
-        default_nix = re.sub(
-            r'runCommand.*?\{.*?mkdir -p \$out.*?cat \${jarvisLeaderboard}.*?> \$out\/run\.py.*?\}\;',
-            f'runCommand "{model_name}Patched" {{}} \'\'\n      mkdir -p $out\n      cp ${{./src/run.py}} $out/run.py\n    \'\';',
-            default_nix,
-            flags=re.DOTALL
+        # Only update the path to run.py if it hasn't been done already
+        if "./src/run.py" not in default_nix:
+            # Update run script to use local file
+            default_nix = re.sub(
+                r'runCommand.*?\{.*?mkdir -p \$out.*?cat \${jarvisLeaderboard}.*?> \$out\/run\.py.*?\}\;',
+                f'runCommand "{model_name}Patched" {{}} \'\'\n      mkdir -p $out\n      cp ${{./src/run.py}} $out/run.py\n    \'\';',
+                default_nix,
+                flags=re.DOTALL
+            )
+            
+            with open(default_nix_path, 'w') as f:
+                f.write(default_nix)
+        else:
+            print(f"Default.nix already uses ./src/run.py, skipping this update...")
+    
+    # Only patch files if requested
+    if patch_dirs:
+        print(f"Patching {pkg_run_path} to use environment variables...")
+        
+        with open(pkg_run_path, 'r') as f:
+            content = f.read()
+        
+        # Update data imports to use store_dir
+        content = re.sub(
+            r'(data\([\'"][\w_]+[\'"]\))', 
+            r'data(\1, store_dir=os.environ.get("JARVIS_STORE_DIR", os.path.expanduser("~/.cache/jarvis-tools")))', 
+            content
         )
         
-        # Add JARVIS_BENCHMARKS_DIR environment variable
-        default_nix = re.sub(
-            r'export JARVIS_STORE_DIR=\$\{config\.deps\.jarvis-db-cache\}',
-            'export JARVIS_STORE_DIR=${config.deps.jarvis-db-cache}\n      export JARVIS_BENCHMARKS_DIR=${jarvisLeaderboard}/jarvis_leaderboard/benchmarks',
-            default_nix
+        # Update json_zip paths
+        content = re.sub(
+            r'[\'"]\.\.\/\.\.\/dataset\/(.+?)\.json\.zip[\'"]',
+            r'os.environ.get("JARVIS_BENCHMARKS_DIR", "../../dataset") + \'/\1.json.zip\'',
+            content
         )
         
-        with open(default_nix_path, 'w') as f:
-            f.write(default_nix)
+        with open(pkg_run_path, 'w') as f:
+            f.write(content)
+        
+        # Update default.nix to add environment variables
+        if os.path.exists(default_nix_path):
+            print(f"Updating {default_nix_path} to add environment variables...")
+            with open(default_nix_path, 'r') as f:
+                default_nix = f.read()
+            
+            # Add JARVIS_BENCHMARKS_DIR environment variable if it doesn't exist
+            if "JARVIS_BENCHMARKS_DIR" not in default_nix:
+                default_nix = re.sub(
+                    r'export JARVIS_STORE_DIR=\$\{config\.deps\.jarvis-db-cache\}',
+                    'export JARVIS_STORE_DIR=${config.deps.jarvis-db-cache}\n      export JARVIS_BENCHMARKS_DIR=${jarvisLeaderboard}/jarvis_leaderboard/benchmarks',
+                    default_nix
+                )
+                
+                with open(default_nix_path, 'w') as f:
+                    f.write(default_nix)
     
     print("Done! You should now:")
-    print(f"1. Verify modifications in {pkg_run_path}")
-    print(f"2. Verify changes to {default_nix_path}")
-    print("3. Commit changes with: git add packages/{model_name}/src/ packages/{model_name}/default.nix")
-    print(f"4. git commit -m \"Add local copy of {model_name} run.py for easier modification\"")
+    
+    if not patch_dirs:
+        print(f"1. Verify the local copy of run.py in {pkg_run_path}")
+        print(f"2. Verify changes to {default_nix_path}")
+        print(f"3. Commit the initial copy: git add packages/{model_name}/src/ packages/{model_name}/default.nix")
+        print(f"4. git commit -m \"Add local copy of {model_name} run.py for easier modification\"")
+        print(f"5. Then optionally patch paths: nix run .#run-to-local -- --patch_dirs {model_name}")
+    else:
+        print(f"1. Verify the patched run.py in {pkg_run_path}")
+        print(f"2. Verify environment variable changes in {default_nix_path}")
+        print(f"3. Commit the patches: git add packages/{model_name}/src/run.py packages/{model_name}/default.nix")
+        print(f"4. git commit -m \"Patch {model_name} run.py to use environment variables for paths\"")
     
     return True
 
@@ -136,14 +169,19 @@ def run_to_local(model_name):
 def main():
     """Command line interface for run_to_local."""
     parser = argparse.ArgumentParser(
-        description="Copy run.py from jarvisLeaderboard to local package and update it"
+        description="Copy run.py from jarvisLeaderboard to local package and optionally patch paths"
     )
     parser.add_argument(
         "model", help="Name of the model package (e.g., cfid, kgcnn_megnet)"
     )
+    parser.add_argument(
+        "--patch_dirs", 
+        action="store_true",
+        help="Patch the run.py file to use environment variables for data paths"
+    )
     args = parser.parse_args()
     
-    success = run_to_local(args.model)
+    success = run_to_local(args.model, patch_dirs=args.patch_dirs)
     sys.exit(0 if success else 1)
 
 
