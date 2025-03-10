@@ -116,6 +116,14 @@ def run_to_local(model_name, patch_dirs=False):
             content = f.read()
         
         # Update data imports to use store_dir
+        # First handle variable parameters like data(name)
+        content = re.sub(
+            r'data\(([a-zA-Z_][a-zA-Z0-9_]*)\)', 
+            r'data(\1, store_dir=os.environ.get("JARVIS_STORE_DIR", os.path.expanduser("~/.cache/jarvis-tools")))', 
+            content
+        )
+        
+        # Then handle string literals like data("dft_3d")
         content = re.sub(
             r'data\([\'"]([^\'"]*)[\'"]\)', 
             r'data("\1", store_dir=os.environ.get("JARVIS_STORE_DIR", os.path.expanduser("~/.cache/jarvis-tools")))', 
@@ -123,11 +131,15 @@ def run_to_local(model_name, patch_dirs=False):
         )
         
         # Update json_zip paths
+        # Use a raw string to avoid escape issues
         content = re.sub(
             r'[\'"]\.\.\/\.\.\/dataset\/(.+?)\.json\.zip[\'"]',
-            r'os.environ.get("JARVIS_BENCHMARKS_DIR", "../../dataset") + \'/\1.json.zip\'',
+            'os.environ.get("JARVIS_BENCHMARKS_DIR", "../../dataset") + \'/\\1.json.zip\'',
             content
         )
+        
+        # Remove any escaped quotes that might have been introduced
+        content = content.replace("\\'", "'")
         
         with open(pkg_run_path, 'w') as f:
             f.write(content)
