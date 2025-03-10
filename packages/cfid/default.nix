@@ -17,12 +17,7 @@
     jarvis-db-cache = self.packages.jarvis-db-cache;
     runcfidPatched = nixpkgs.runCommand "runcfidPatched" {} ''
       mkdir -p $out
-      cat ${jarvisLeaderboard}/jarvis_leaderboard/contributions/cfid/run.py \
-       | sed -E 's|../../dataset|${jarvisLeaderboard}/jarvis_leaderboard/benchmarks|g' \
-       | sed -E 's|get_request_data\((.*)\)$|get_request_data(\1, store_dir=os.environ.get("JARVIS_STORE_DIR", os.path.expanduser("~/.cache/jarvis-tools")))|g' \
-       | sed -E 's| data\((.*)\)$| data(\1, store_dir=os.environ.get("JARVIS_STORE_DIR", os.path.expanduser("~/.cache/jarvis-tools")))|g' \
-       | sed -E 's|\(data\((.*)\)\)|(data(\1, store_dir=os.environ.get("JARVIS_STORE_DIR", os.path.expanduser("~/.cache/jarvis-tools"))))|g' \
-       > $out/run.py
+      cp ${./src/run.py} $out/run.py
     '';
   };
 
