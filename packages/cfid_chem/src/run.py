@@ -162,7 +162,7 @@ prop = ["exfoliation_energy"]
 lgbm = lgb.LGBMRegressor()
 
 for prop in props:
-    json_zip = '../../dataset/AI/SinglePropertyPrediction/dft_3d_'+prop+'.json.zip'
+    json_zip = os.environ.get("JARVIS_BENCHMARKS_DIR", "../../dataset") + \'/AI/SinglePropertyPrediction/dft_3d_'+prop+'.json.zip\'
     temp2 = 'dft_3d' + "_" + prop + ".json"
     zp = zipfile.ZipFile(json_zip)
     train_val_test = json.loads(zp.read(temp2))
@@ -179,7 +179,7 @@ for prop in props:
     # os.chdir(output_path)
     id_prop = os.path.join(output_path, "id_prop.csv")
     info = {}
-    dat = data('dft_3d')
+    dat = data('dft_3d', store_dir=os.environ.get("JARVIS_STORE_DIR", os.path.expanduser("~/.cache/jarvis-tools")))
     id_tag='jid'
     for i in dat:
        info[i[id_tag]] = Atoms.from_dict(i["atoms"])

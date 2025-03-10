@@ -97,7 +97,7 @@ def run_to_local(model_name, patch_dirs=False):
         if "./src/run.py" not in default_nix:
             # Update run script to use local file
             default_nix = re.sub(
-                r'runCommand.*?\{.*?mkdir -p \$out.*?cat \${jarvisLeaderboard}.*?> \$out\/run\.py.*?\}\;',
+                r'runCommand.*?\{.*?mkdir -p \$out.*?cat \${jarvisLeaderboard}.*?> \$out\/run\.py.*?\'\'\;',
                 f'runCommand "{model_name}Patched" {{}} \'\'\n      mkdir -p $out\n      cp ${{./src/run.py}} $out/run.py\n    \'\';',
                 default_nix,
                 flags=re.DOTALL
@@ -117,8 +117,8 @@ def run_to_local(model_name, patch_dirs=False):
         
         # Update data imports to use store_dir
         content = re.sub(
-            r'(data\([\'"][\w_]+[\'"]\))', 
-            r'data(\1, store_dir=os.environ.get("JARVIS_STORE_DIR", os.path.expanduser("~/.cache/jarvis-tools")))', 
+            r'data\([\'"]([^\'"]*)[\'"]\)', 
+            r'data("\1", store_dir=os.environ.get("JARVIS_STORE_DIR", os.path.expanduser("~/.cache/jarvis-tools")))', 
             content
         )
         
