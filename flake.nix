@@ -46,7 +46,12 @@
           type = "app";
           program = "${self.packages.${system}.tools}/bin/module-list";
         };
+        run-to-local = {
+          type = "app";
+          program = "${self.packages.${system}.tools}/bin/run-to-local";
+        };
       }
     );
+    jarvisLeaderboard = jarvisLeaderboard.outPath;
   };
 }
