@@ -16,9 +16,11 @@ from jarvis.core.atoms import Atoms
 import zipfile
 import json
 import time
+import argparse
+import sys
 from jarvis.ai.descriptors.cfid import CFID
 
-props = [
+available_props = [
     "formation_energy_peratom",
     "optb88vdw_bandgap",
     "bulk_modulus_kv",
@@ -55,7 +57,30 @@ props = [
     "dfpt_piezo_max_eij",
     "dfpt_piezo_max_dij",
 ]
-#props = ["exfoliation_energy"]
+
+# Parse command line arguments
+parser = argparse.ArgumentParser(description="Run CFID model on selected properties")
+parser.add_argument('--props', nargs='+', help='Properties to evaluate (default: exfoliation_energy, use "all" to run all properties)')
+args = parser.parse_args()
+
+# Set default or parse props from CLI args
+if args.props:
+    # Special case for "all"
+    if len(args.props) == 1 and args.props[0].lower() == "all":
+        props = available_props
+    else:
+        # Validate that provided props are in available_props
+        for prop in args.props:
+            if prop not in available_props:
+                print(f"Error: '{prop}' is not a valid property. Available properties are:")
+                for available_prop in available_props:
+                    print(f"  {available_prop}")
+                print("  all (runs all properties)")
+                sys.exit(1)
+        props = args.props
+else:
+    # Default to just exfoliation_energy
+    props = ["exfoliation_energy"]
 
 
 def load_dataset(
@@ -158,9 +183,11 @@ lgbm = lgb.LGBMRegressor(
     num_leaves=273,
 )
 
-prop = ["exfoliation_energy"]
 lgbm = lgb.LGBMRegressor()
 
+prop_count = len(props)
+prop_list = ', '.join(props)
+print(f"Running benchmarks for {prop_count} propert{'y' if prop_count == 1 else 'ies'}: {prop_list}")
 for prop in props:
     json_zip = os.environ.get("JARVIS_BENCHMARKS_DIR", "../../dataset") + '/AI/SinglePropertyPrediction/dft_3d_'+prop+'.json.zip'
     temp2 = 'dft_3d' + "_" + prop + ".json"

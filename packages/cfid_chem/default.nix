@@ -31,7 +31,7 @@
       #!/bin/sh
       export JARVIS_STORE_DIR=${config.deps.jarvis-db-cache}
       export JARVIS_BENCHMARKS_DIR=${jarvisLeaderboard}/jarvis_leaderboard/benchmarks
-      ${config.public.pyEnv}/bin/python ${config.deps.runcfid_chemPatched}/run.py
+      ${config.public.pyEnv}/bin/python ${config.deps.runcfid_chemPatched}/run.py \$@
       EOF
       chmod +x $out/bin/cfid_chem
     '';
