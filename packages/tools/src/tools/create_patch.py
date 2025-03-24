@@ -73,21 +73,27 @@ def create_patch(model_name):
     # Create patch file
     print(f"Creating patch file from changes since {first_commit}...")
     try:
-        patch_content = subprocess.check_output(
-            ["git", "diff", f"{first_commit}..HEAD", "--", pkg_run_path],
-            text=True
-        )
+        # Use direct git diff to file instead of subprocess.check_output
+        with open(patch_file_path, 'w') as patch_file:
+            result = subprocess.run(
+                ["git", "diff", f"{first_commit}..HEAD", "--", pkg_run_path],
+                stdout=patch_file,
+                stderr=subprocess.PIPE,
+                text=True,
+                check=True
+            )
         
-        if not patch_content.strip():
+        # Check if patch file is empty
+        if os.path.getsize(patch_file_path) == 0:
             print(f"Error: No changes found since first commit for {pkg_run_path}", file=sys.stderr)
+            os.unlink(patch_file_path)  # Remove empty file
             return False
-        
-        with open(patch_file_path, 'w') as f:
-            f.write(patch_content)
             
         print(f"Patch file created: {patch_file_path}")
     except subprocess.CalledProcessError as e:
         print(f"Error creating patch file: {e}", file=sys.stderr)
+        if os.path.exists(patch_file_path):
+            os.unlink(patch_file_path)  # Clean up on error
         return False
     
     # Update default.nix

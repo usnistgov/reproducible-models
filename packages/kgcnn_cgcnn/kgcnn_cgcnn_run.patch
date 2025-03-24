@@ -1,0 +1,129 @@
+diff --git a/packages/kgcnn_cgcnn/src/run.py b/packages/kgcnn_cgcnn/src/run.py
+index 93788d0..aa6839d 100644
+--- a/packages/kgcnn_cgcnn/src/run.py
++++ b/packages/kgcnn_cgcnn/src/run.py
+@@ -54,16 +54,63 @@ model_config = {
+                        'activation': ['kgcnn>shifted_softplus', 'kgcnn>shifted_softplus', 'linear']},
+ }
+ 
+-tasks = []
+-for i in glob.glob("../*/AI-SinglePropertyPrediction*test-mae.csv.zip"):
++import argparse
++import sys
++
++# Discover available tasks from JARVIS_BENCHMARKS_DIR
++benchmark_dir = os.environ.get("JARVIS_BENCHMARKS_DIR", "../../dataset")
++available_tasks = []
++for i in glob.glob(f"{benchmark_dir}/**/AI-SinglePropertyPrediction*test-mae.csv.zip", recursive=True):
+     if "formula" not in i:
+         task = i.split("/")[-1].split(".csv.zip")[0]
+-        if task not in tasks:
+-            tasks.append(task)
+-print("tasks", tasks, len(tasks))
++        if task not in available_tasks:
++            available_tasks.append(task)
++
++# Fallback to a default list if no tasks were found
++if not available_tasks:
++    available_tasks = [
++        "AI-SinglePropertyPrediction-exfoliation_energy-dft_3d-test-mae",
++        "AI-SinglePropertyPrediction-formation_energy_peratom-dft_3d-test-mae",
++        "AI-SinglePropertyPrediction-optb88vdw_bandgap-dft_3d-test-mae",
++        "AI-SinglePropertyPrediction-bulk_modulus_kv-dft_3d-test-mae"
++    ]
++
++# Parse command line arguments
++parser = argparse.ArgumentParser(description="Run KGCNN CGCNN model on selected properties")
++parser.add_argument('--props', nargs='+', help='Properties to evaluate (default: exfoliation_energy, use "all" to run all properties)')
++parser.add_argument('--test', action='store_true', help='Run in test mode with only 3 epochs')
++args = parser.parse_args()
++
++# Map property names to task names
++prop_to_task = {}
++for task in available_tasks:
++    parts = task.split("-")
++    if len(parts) >= 3:
++        prop_name = parts[2]  # Extract property name from task name
++        prop_to_task[prop_name] = task
+ 
+-# For a quick test running on one task only
+-# tasks = ["AI-SinglePropertyPrediction-exfoliation_energy-dft_3d-test-mae"]
++# Set default or parse props from CLI args
++if args.props:
++    # Special case for "all"
++    if len(args.props) == 1 and args.props[0].lower() == "all":
++        tasks = available_tasks
++    else:
++        # Validate that provided props are in available properties
++        tasks = []
++        for prop in args.props:
++            if prop in prop_to_task:
++                tasks.append(prop_to_task[prop])
++            else:
++                print(f"Error: '{prop}' is not a valid property. Available properties are:")
++                for available_prop in prop_to_task.keys():
++                    print(f"  {available_prop}")
++                print("  all (runs all properties)")
++                sys.exit(1)
++else:
++    # Default to just exfoliation_energy
++    tasks = ["AI-SinglePropertyPrediction-exfoliation_energy-dft_3d-test-mae"]
++
++print(f"Running benchmarks for {len(tasks)} properties: {', '.join([t.split('-')[2] for t in tasks])}")
+ 
+ for task in tasks:
+     t1 = time.time()
+@@ -198,18 +245,24 @@ for task in tasks:
+             metrics=["mean_absolute_error", scaled_mae_metric],  # MAE for scaled and rescaled targets.
+         )
+         # Fit model.
++        # Set the number of epochs based on whether we're in test mode
++        num_epochs = 3 if args.test else 1000
++        lr_scheduler = None
++        if not args.test:
++            lr_scheduler = LinearLearningRateScheduler(epo_min=10, epo=1000, learning_rate_start=5e-04, learning_rate_stop=1e-05)
++        
++        print(f"Training with {num_epochs} epochs ({'test mode' if args.test else 'full training'})")
++        
+         start = time.time()
+         model.fit(
+             x_train,
+             y_train,
+-            callbacks=[
+-                LinearLearningRateScheduler(epo_min=10, epo=1000, learning_rate_start=5e-04, learning_rate_stop=1e-05)
+-            ],
++            callbacks=[lr_scheduler] if lr_scheduler else [],
+             validation_data=(x_val, y_val),
+-            validation_freq=10,
++            validation_freq=1 if args.test else 10,
+             shuffle=True,
+             batch_size=32,
+-            epochs=1000,
++            epochs=num_epochs,
+             verbose=2,
+         )
+         stop = time.time()
+@@ -257,14 +310,20 @@ for task in tasks:
+         cmd = "zip " + csv_name + ".zip " + csv_name
+         os.system(cmd)
+ 
+-        time_dict = loadjson("timing.json")
++        try:
++            time_dict = loadjson("timing.json")
++        except FileNotFoundError:
++            # Create an empty timing dictionary if file doesn't exist
++            time_dict = {}
++        
+         time_dict[csv_name + ".zip"] = time_taken_for_fit
+         dumpjson(time_dict, "timing.json")
+ 
+         cmd = "rm -r Out"
+         os.system(cmd)
+-        cmd = "rm -r exfoliation_en_train"
+-        os.system(cmd)
++        # These two lines are redundant with removing train_dir
++        # cmd = "rm -r exfoliation_en_train"
++        # os.system(cmd)
+         cmd = "rm " + csv_name
+         # os.system(cmd)
+         cmd = "rm -r " + train_dir
