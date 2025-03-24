@@ -16,14 +16,10 @@
     jarvisLb = self.packages.jarvisLb;
     # 1. use nix store path for benchmarks
     # 2. add store_dir param to data, get_request_data commands to avoid writing to site_packages
-    # TODO: better matching of call to 'data', current one assumes space before function name
-    runkgcnn_megnetPatched = nixpkgs.runCommand "runkgcnn_megnetPatched" {} ''
+    # 3. add CLI property selection with --props argument
+    runkgcnn_megnetPatched = nixpkgs.runCommand "kgcnn_megnetPatched" {} ''
       mkdir -p $out
-      cat ${jarvisLeaderboard}/jarvis_leaderboard/contributions/kgcnn_megnet/run.py \
-       | sed -E 's|jarvis_populate_data\.py|${config.deps.jarvisLb}/bin/jarvis_populate_data.py|' \
-       | sed -E 's|^# tasks |tasks |' \
-       | sed -E 's|../../benchmarks|${jarvisLeaderboard}/jarvis_leaderboard/benchmarks|g' \
-       > $out/run.py
+      patch -o $out/run.py ${jarvisLeaderboard}/jarvis_leaderboard/contributions/kgcnn_megnet/run.py < ${./kgcnn_megnet_run.patch}
     '';
   };
 
@@ -34,7 +30,9 @@
       mkdir -p $out/bin
       cat > $out/bin/kgcnn_megnet <<EOF
       #!/bin/sh
-      ${config.public.pyEnv}/bin/python ${config.deps.runkgcnn_megnetPatched}/run.py
+      export JARVIS_BENCHMARKS_DIR=${jarvisLeaderboard}/jarvis_leaderboard/benchmarks
+      export PATH=\$PATH:${config.deps.jarvisLb}/bin
+      ${config.public.pyEnv}/bin/python ${config.deps.runkgcnn_megnetPatched}/run.py \$@
       EOF
       chmod +x $out/bin/kgcnn_megnet
     '';
