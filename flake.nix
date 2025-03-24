@@ -50,6 +50,10 @@
           type = "app";
           program = "${self.packages.${system}.tools}/bin/run-to-local";
         };
+        create-patch = {
+          type = "app";
+          program = "${self.packages.${system}.tools}/bin/create-patch";
+        };
       }
     );
     jarvisLeaderboard = jarvisLeaderboard.outPath;

@@ -17,7 +17,7 @@
     jarvis-db-cache = self.packages.jarvis-db-cache;
     runcfidPatched = nixpkgs.runCommand "runcfidPatched" {} ''
       mkdir -p $out
-      cp ${./src/run.py} $out/run.py
+      patch -o $out/run.py ${jarvisLeaderboard}/jarvis_leaderboard/contributions/cfid/run.py < ${./cfid_run.patch}
     '';
   };
 

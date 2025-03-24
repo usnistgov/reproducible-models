@@ -18,7 +18,7 @@
     # NOTE: ^#props line is to make it run only exfoliation energy benchmark
     runcfid_chemPatched = nixpkgs.runCommand "cfid_chemPatched" {} ''
       mkdir -p $out
-      cp ${./src/run.py} $out/run.py
+      patch -o $out/run.py ${jarvisLeaderboard}/jarvis_leaderboard/contributions/cfid_chem/run.py < ${./cfid_chem_run.patch}
     '';
   };
 

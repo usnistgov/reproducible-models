@@ -12,3 +12,4 @@ requires-python = ">=3.10"
 [project.scripts]
 module-list = "tools.find_modules:main"
 run-to-local = "tools.run_to_local:main"
+create-patch = "tools.create_patch:main"
