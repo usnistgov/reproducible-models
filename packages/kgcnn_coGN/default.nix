@@ -16,16 +16,10 @@
     jarvisLb = self.packages.jarvisLb;
     # 1. use nix store path for benchmarks
     # 2. add store_dir param to data, get_request_data commands to avoid writing to site_packages
-    # TODO: better matching of call to 'data', current one assumes space before function name
-    runkgcnn_coGNPatched = nixpkgs.runCommand "runkgcnn_coGNPatched" {} ''
+    # 3. add CLI property selection with --props argument
+    runkgcnn_coGNPatched = nixpkgs.runCommand "kgcnn_coGNPatched" {} ''
       mkdir -p $out
-      cat ${jarvisLeaderboard}/jarvis_leaderboard/contributions/kgcnn_coGN/run.py \
-       | sed -E 's|jarvis_populate_data\.py|${config.deps.jarvisLb}/bin/jarvis_populate_data.py|' \
-       | sed -E 's|^# tasks |tasks |' \
-       | sed -E 's|../../benchmarks|${jarvisLeaderboard}/jarvis_leaderboard/benchmarks|g' \
-       | sed -E 's|get_request_data\((.*)\)$|get_request_data(\1, store_dir=os.path.join(os.environ.get("XDG_CACHE_HOME", os.path.expanduser("~/.cache")), "jarvis-tools"))|g' \
-       | sed -E 's| data\((.*)\)$| data(\1, store_dir=os.path.join(os.environ.get("XDG_CACHE_HOME", os.path.expanduser("~/.cache")), "jarvis-tools"))|g' \
-       > $out/run.py
+      patch -o $out/run.py ${jarvisLeaderboard}/jarvis_leaderboard/contributions/kgcnn_coGN/run.py < ${./kgcnn_coGN_run.patch}
     '';
   };
 
@@ -36,7 +30,9 @@
       mkdir -p $out/bin
       cat > $out/bin/kgcnn_coGN <<EOF
       #!/bin/sh
-      ${config.public.pyEnv}/bin/python ${config.deps.runkgcnn_coGNPatched}/run.py
+      export JARVIS_BENCHMARKS_DIR=${jarvisLeaderboard}/jarvis_leaderboard/benchmarks
+      export PATH=\$PATH:${config.deps.jarvisLb}/bin
+      ${config.public.pyEnv}/bin/python ${config.deps.runkgcnn_coGNPatched}/run.py \$@
       EOF
       chmod +x $out/bin/kgcnn_coGN
     '';
