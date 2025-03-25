@@ -1,0 +1,7 @@
+name: devAction
+on: workflow_dispatch
+jobs:
+  devAction:
+    runs-on: ubuntu-latest
+    steps:
+    - run: echo "This is a dummy action for testing new actions in other branches. Make a new file and revert this before merging to main."
