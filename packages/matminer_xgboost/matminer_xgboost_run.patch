@@ -1,0 +1,259 @@
+diff --git a/packages/matminer_xgboost/src/run.py b/packages/matminer_xgboost/src/run.py
+index f6aa68b..789042d 100644
+--- a/packages/matminer_xgboost/src/run.py
++++ b/packages/matminer_xgboost/src/run.py
+@@ -8,6 +8,7 @@ from tqdm import tqdm
+ import csv
+ import numpy as np
+ import math
++import argparse
+ from jarvis.ai.pkgs.utils import regr_scores
+ from jarvis.db.figshare import data, get_request_data
+ from jarvis.core.atoms import Atoms
+@@ -27,7 +28,7 @@ from sklearn.impute import SimpleImputer
+ from sklearn.pipeline import Pipeline
+ import xgboost as xgb
+ 
+-def get_model(task):
++def get_model(task, test_mode=False):
+     if task == 'SinglePropertyPrediction':
+         model =  xgb.XGBRegressor
+         eval_metric=['rmse','mae']
+@@ -35,24 +36,44 @@ def get_model(task):
+         model =  xgb.XGBClassifier
+         eval_metric=['auc']
+ 
+-    n_estimators = 10000
+-    num_parallel_tree = 8
+-    learning_rate = 0.1  
+-    tree_method = 'gpu_hist'   # gpu_hist or hist
++    if test_mode:
++        # Test mode with minimal configuration for fast execution
++        n_estimators = 5
++        num_parallel_tree = 2
++        learning_rate = 0.1
++        tree_method = 'hist'  # Use CPU-based algorithm for testing
++        model_params = {
++            'n_estimators': n_estimators,
++            'learning_rate': learning_rate,
++            'reg_lambda': 0.01,
++            'reg_alpha': 0.01,
++            'colsample_bytree': 0.3,
++            'colsample_bylevel': 0.5,
++            'num_parallel_tree': num_parallel_tree,
++            'tree_method': tree_method,
++            'random_state': 0,
++        }
++    else:
++        # Full model with original parameters
++        n_estimators = 10000
++        num_parallel_tree = 8
++        learning_rate = 0.1  
++        tree_method = 'gpu_hist'   # gpu_hist or hist
++        model_params = {
++            'n_estimators': n_estimators,
++            'learning_rate': learning_rate,
++            'reg_lambda': 0.01,
++            'reg_alpha': 0.01,
++            'colsample_bytree': 0.3,
++            'colsample_bylevel': 0.5,
++            'num_parallel_tree': num_parallel_tree,
++            'tree_method': tree_method,
++        }
++        
+     reg = Pipeline([
+                 ('imputer', SimpleImputer()), 
+                 ('scaler', StandardScaler()),
+-                ('model', model(
+-                                # n_jobs=-1, random_state=0,
+-                                n_estimators=n_estimators, learning_rate=learning_rate,
+-                                reg_lambda=0.01,reg_alpha=0.01,
+-                                #subsample=0.85,
+-                                colsample_bytree=0.3,colsample_bylevel=0.5,
+-    #                            sampling_method='gradient_based',
+-                                num_parallel_tree=num_parallel_tree,
+-                                tree_method=tree_method,
+-                                # eval_metric=eval_metric,
+-                                ))
++                ('model', model(**model_params))
+             ])
+     return reg
+ 
+@@ -78,7 +99,8 @@ def Featurizer(
+         df,
+         col_id='structure',
+         ignore_errors=True,
+-        chunksize=20
++        chunksize=20,
++        test_mode=False
+         ):
+     """
+     Featurize a dataframe using Matminter featurizers
+@@ -143,11 +165,17 @@ def Featurizer(
+             StructureComposition(IonProperty(fast=True))
+             ]
+     # Define the featurizer
+-    featurizer = MultipleFeaturizer(struc_feat+compo_feat)    
++    if test_mode:
++        print(f"TEST MODE: Only IonProperty featurization")
++        # impute_nan to suppress errors, not changed in normal run for comparison with submission
++        featurizer = MultipleFeaturizer([StructureComposition(IonProperty(fast=True, impute_nan=True))])
++        featurizer.set_n_jobs(1)
++    else:
++        featurizer = MultipleFeaturizer(struc_feat+compo_feat)
+     # Set the chunksize used for Pool.map parallelisation
+     featurizer.set_chunksize(chunksize=chunksize)
+-    X = featurizer.featurize_dataframe(df,col_id,ignore_errors=ignore_errors)  
+-    # check failed entries    
++    X = featurizer.featurize_dataframe(df,col_id,ignore_errors=ignore_errors)
++    # check failed entries
+     failed = np.any(pd.isnull(X.iloc[:,df.shape[1]:]), axis=1)
+     if np.sum(failed) > 0:
+         print(f'Number failed: {np.sum(failed)}/{len(failed)}')
+@@ -157,7 +185,10 @@ def Featurizer(
+ 
+ # get the available properties for the database db
+ def get_props(db):
+-    dir = f"../../benchmarks/AI/{task}"
++    # Use environment variable if available, otherwise use default path
++    benchmarks_dir = os.environ.get("JARVIS_BENCHMARKS_DIR", "../../benchmarks")
++    dir = f"{benchmarks_dir}/AI/{task}"
++    
+     # get all the files that starts with db and ends with .json.zip in dir
+     files = [f for f in os.listdir(dir) if f.startswith(db) and f.endswith(".json.zip")]
+     # remove the db name and .json.zip from the file name
+@@ -166,13 +197,32 @@ def get_props(db):
+ 
+ #%%
+ 
++# Parse command line arguments
++parser = argparse.ArgumentParser(description="Run matminer_xgboost model with property selection")
++parser.add_argument("--props", nargs="+", default=["exfoliation_energy"], 
++                    help="Properties to evaluate. Use 'all' for all properties.")
++parser.add_argument("--test", action="store_true", 
++                    help="Run in test mode with reduced estimators for faster execution")
++args = parser.parse_args()
++
+ task = 'SinglePropertyPrediction' # 'SinglePropertyClass','SinglePropertyPrediction',
+-reg = get_model(task)
++reg = get_model(task, test_mode=args.test)
++
++# Print test mode status
++if args.test:
++    print("Running in TEST MODE with optimizations for faster execution:")
++    print("  - Reduced trees: 5 instead of 10000")
++    print("  - Reduced parallel trees: 2 instead of 8")
++    print("  - Using CPU tree_method 'hist' instead of 'gpu_hist'")
++    print("  - Using only IonProperty featurization")
++    print("NOTE: Should only be used to verify that environment can run the script")
+ 
+ special_dbs = ['ssub','supercon_chem','mag2d_chem']
+ 
++# Define database to run
+ #for db in special_dbs: # 'hmof','megnet','qe_tb', 'dft_3d', 'snumat',
+-for db in ['snumat',]:
++#for db in ['snumat',]:
++for db in ['dft_3d',]: # FIXME: any reasonable way to just select properties and load only appropriate db?
+ 
+     # Get the whole dataset and featurize for once and for all properties 
+         
+@@ -188,9 +238,12 @@ for db in ['snumat',]:
+         col_id = 'formula'
+ 
+     else:
+-        dat = data(db)
++        dat = data(db, store_dir=os.environ.get("JARVIS_STORE_DIR", os.path.expanduser("~/.cache/jarvis-tools")))
+         n_features = 273
+         col_id = 'structure'
++        
++    if args.test:
++        n_features = 2 # Reduced number of features in test mode for faster processing
+ 
+     df = pd.DataFrame(dat)
+ 
+@@ -201,7 +254,11 @@ for db in ['snumat',]:
+         df['formula']= df['formula'].apply(lambda x: x.replace('=z',''))
+         df['formula']= df['formula'].apply(lambda x: x.replace('!1.5',''))
+ 
+-    X_file = f"../../../../X_{db}.csv"
++    # Use current working directory for X_file
++    if args.test:
++        X_file = f"X_{db}_test.csv"
++    else:
++        X_file = f"X_{db}.csv"
+     if not os.path.exists(X_file):
+         # if atomic structure, get the structure
+         if db not in special_dbs:
+@@ -215,7 +272,7 @@ for db in ['snumat',]:
+                 df.to_pickle(structure)
+ 
+         df = df.sample(frac=1, random_state=123)
+-        X, failed = Featurizer(df,col_id=col_id)
++        X, failed = Featurizer(df, col_id=col_id, test_mode=args.test)
+         X.to_csv(X_file)
+     
+     df = pd.read_csv(X_file)
+@@ -225,7 +282,31 @@ for db in ['snumat',]:
+             df.set_index(index_name,inplace=True)
+             df.index = df.index.astype(str)
+ 
+-    for prop in get_props(db):   
++    # Get all available properties for this database
++    available_props = get_props(db)
++    
++    # Determine which properties to evaluate based on CLI args
++    selected_props = []
++    if "all" in args.props:
++        selected_props = available_props
++        print(f"Will evaluate ALL properties: {', '.join(selected_props)}")
++    else:
++        # Check if specified properties are valid
++        for prop in args.props:
++            if prop in available_props:
++                selected_props.append(prop)
++            else:
++                print(f"Warning: Property '{prop}' not available for database '{db}'")
++                print(f"Available properties: {', '.join(available_props)}")
++    
++    if not selected_props:
++        print(f"No valid properties selected for database '{db}'. Skipping.")
++        continue
++        
++    print(f"Will evaluate {len(selected_props)} properties: {', '.join(selected_props)}")
++    
++    # Loop through selected properties
++    for prop in selected_props:   
+         print('')
+         print('----------------------------')
+         print('')
+@@ -241,7 +322,9 @@ for db in ['snumat',]:
+             print("Benchmark already done, skipping", fname)
+             continue
+ 
+-        json_zip = f"../../benchmarks/AI/{task}/{db}_{prop}.json.zip"
++        # Use environment variable if available, otherwise use default path
++        benchmarks_dir = os.environ.get("JARVIS_BENCHMARKS_DIR", "../../benchmarks")
++        json_zip = f"{benchmarks_dir}/AI/{task}/{db}_{prop}.json.zip"
+         temp2 = f"{db}_{prop}.json"
+         zp = zipfile.ZipFile(json_zip)   
+         train_val_test = json.loads(zp.read(temp2))
+@@ -274,11 +357,17 @@ for db in ['snumat',]:
+         X_val, y_val = X[-(n_val + n_test) : -n_test], y[-(n_val + n_test) : -n_test]
+         X_test, y_test = X[-n_test:], y[-n_test:]
+ 
++        X_train_sample = X_train
++        y_train_sample = y_train
++
+         t1 = time.time()
+-        reg.fit(X_train, y_train)        
++        print("fitting")
++        reg.fit(X_train_sample, y_train_sample)
++        print("predicting")
+         pred = reg.predict(X_test)
+         t2 = time.time()
+-        
++
++        print(f"writing to {fname}")
+         # write the predictions to a csv file
+         f = open(fname, "w")
+         line = "id,prediction\n"

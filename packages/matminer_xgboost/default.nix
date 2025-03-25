@@ -15,13 +15,9 @@
     # 2. add store_dir param to data, get_request_data commands to avoid writing to site_packages
     # TODO: better matching of call to 'data', current one assumes space before function name
     jarvis-db-cache = self.packages.jarvis-db-cache;
-    runmatminer_xgboostPatched = nixpkgs.runCommand "runmatminer_xgboostPatched" {} ''
+    runmatminer_xgboostPatched = nixpkgs.runCommand "matminer_xgboostPatched" {} ''
       mkdir -p $out
-      cat ${jarvisLeaderboard}/jarvis_leaderboard/contributions/matminer_xgboost/run.py \
-       | sed -E 's|../../benchmarks|${jarvisLeaderboard}/jarvis_leaderboard/benchmarks|g' \
-       | sed -E 's|get_request_data\((.*)\)$|get_request_data(\1, store_dir=os.environ.get("JARVIS_STORE_DIR", os.path.expanduser("~/.cache/jarvis-tools")))|g' \
-       | sed -E 's| data\((.*)\)$| data(\1, store_dir=os.environ.get("JARVIS_STORE_DIR", os.path.expanduser("~/.cache/jarvis-tools")))|g' \
-       > $out/run.py
+      patch -o $out/run.py ${jarvisLeaderboard}/jarvis_leaderboard/contributions/matminer_xgboost/run.py < ${./matminer_xgboost_run.patch}
     '';
   };
 
@@ -33,7 +29,8 @@
       cat > $out/bin/matminer_xgboost <<EOF
       #!/bin/sh
       export JARVIS_STORE_DIR=${config.deps.jarvis-db-cache}
-      ${config.public.pyEnv}/bin/python ${config.deps.runmatminer_xgboostPatched}/run.py
+      export JARVIS_BENCHMARKS_DIR=${jarvisLeaderboard}/jarvis_leaderboard/benchmarks
+      ${config.public.pyEnv}/bin/python ${config.deps.runmatminer_xgboostPatched}/run.py \$@
       EOF
       chmod +x $out/bin/matminer_xgboost
     '';

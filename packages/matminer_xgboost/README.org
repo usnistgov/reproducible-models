@@ -4,8 +4,12 @@ Reproducing [[https://github.com/usnistgov/jarvis_leaderboard/tree/main/jarvis_l
 * DONE Environment setup
 This is documenting the effort required to write the nix derivation for the environment.
 ** information in repo: (timing removed)
+* Running a test version
+** xgboost / scikit-learn version incompatibilities
+AttributeError: 'super' object has no attribute '__sklearn_tags__'
+https://github.com/dmlc/xgboost/issues/10896
 
-
+Either need to pin older scikit-learn (before 1.6) or use a newer xgboost (2.1.4 or newer)
 * IN-PROGRESS Does environment successfully setup on other systems
 
   - [X] Ubuntu laptop (CPU)

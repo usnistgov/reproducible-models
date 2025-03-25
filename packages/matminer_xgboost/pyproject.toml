@@ -9,7 +9,7 @@ version = "1.0.0"
 dependencies = [
   "matminer",
   "jarvis_tools",
-  "xgboost",
+  "xgboost>=2.1.4",
 ]
 
 requires-python = ">=3.10"
