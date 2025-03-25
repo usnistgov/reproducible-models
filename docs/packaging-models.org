@@ -1,0 +1,162 @@
+#+title: Packaging Models
+
+
+This guide is focused on packaging existing models in [[https://github.com/usnistgov/jarvis_leaderboard][jarvis_leaderboard]].
+
+As these models were not submitted with the intent that environments, training,
+and inference could all be run automatically in a unified way there can be a
+fair bit of work to get them working. As we adapt these submissions we should
+consider some desirable suggestions for future submissions (e.g. standard cli args or envvars for things like test runs, selecting properties, input/output paths for data and inclusion of a pyproject.toml file).
+
+The following assumes your current working directory is in the repo root.
+
+** Step 1: Initialize Directory for the Model
+
+Start a new git branch with the name of the model (done in script below).
+
+We can use the pkgTemplate directory to get a rough skeleton of the needed files.
+
+For example, the following sets up some minimal files for a new model:
+
+#+begin_src sh
+MODEL=new_model_name
+REPO_PATH=$(pwd)
+MODEL_PKG_PATH="${REPO_PATH}/packages/${MODEL}"
+TEMPL_PATH="${REPO_PATH}/pkgTemplate"
+if [ ! -d "${MODEL_PKG_PATH}" ]; then
+    git checkout -b $MODEL master
+    mkdir "${MODEL_PKG_PATH}"
+        for tmpl in $TEMPL_PATH/*; do
+            cat $tmpl \
+             | sed -E "s|MODEL_NAME|$MODEL|g" \
+             > "${MODEL_PKG_PATH}/${tmpl##*/}"
+        done
+    git add "${MODEL_PKG_PATH}"
+fi
+#+end_src
+
+** Step 2: Declare Python Dependencies
+
+Add dependencies to =./packages/$MODEL/pyproject.toml=
+replacing 'PY_DEPENDENCIES' from the copied template.
+
+Ideally these are made available by the model authors, in practice some digging and/or trial and error may be needed.
+One purpose of this repo is to ensure that isn't the case in the future.
+
+As you try to get the module working consider taking notes in the "Environment setup"
+section of =./packages/$MODEL/README.org=.
+
+To assist with this we have a rough helper script which tries to guess which
+python packages are needed by reading a single script:
+
+=nix run .#module-list /path/to/script.py=
+
+will make a rough attempt at listing modules needed.
+
+Once you are satisfied with what you've put in =./packages/$MODEL/pyproject.toml=
+run the following to attempt lock down precise versions of each package:
+
+=nix run .#$MODEL.lock= to create =pdm.lock= file.
+
+The output from pdm may provide suggestions such as adding constraints to your python version in =./packages/$MODEL/pyproject.toml=.
+
+To see if it all works try =nix develop .#$MODEL= to attempt to build the environment and spawn a development shell.
+
+** Step 3: Using the Patch-Based Workflow
+
+*** 3.1: Initial Copy of the Script
+
+First, copy the original run.py file from jarvisLeaderboard using the provided tool:
+
+#+begin_src sh
+nix run .#run-to-local -- $model_name
+git add packages/$model_name/src/ packages/$model_name/default.nix
+git commit -m "Add local copy of $model_name run.py for easier modification"
+#+end_src
+
+*** 3.2: Make Necessary Modifications
+
+Modify the run.py script to include the following common changes:
+
+1. Add CLI argument parsing with argparse:
+   - Add --props option for property selection (with "all" option to run all properties)
+   - Add --test flag for faster test mode with reduced parameters
+
+2. Fix path handling:
+   - Use environment variables for benchmark and data paths, JARVIS_BENCHMARKS_DIR should replace relative paths in the jarvis_leaderboard repo
+   - Ensure the jarvis.db.figshare calls which access the use
+     the =store_dir= parameter, setting it to the env var JARVIS_STORE_DIR which is set to use jarvis-db-cache in the default.nix file (see example below).
+
+3. Make other necessary adjustments for the script to work properly
+
+   The =run-to-local= script should have modified default.nix to use your edited run.py file so that you can test your script.
+
+*** 3.3: Create a Patch File
+
+Once your modifications are working, create a patch file and update the default.nix with:
+
+#+begin_src sh
+nix run .#create-patch -- $model_name
+#+end_src
+
+This will:
+- Create a patch file with your changes to run.py
+- Update the default.nix file to use this patch file
+- Stage the changes for commit
+
+You may want to verify that the patch is working as expected.
+
+*** 3.4: Remove the src Directory and Commit
+
+After verifying the patched version works correctly:
+
+#+begin_src sh
+rm -rf packages/$model_name/src
+git add -A packages/$model_name/
+git commit -m "Refactor $model_name to use patch-based approach with CLI property selection"
+#+end_src
+
+*** 3.5: Other Patches and Overrides
+
+In addition to the workflow above, the =.packages/$MODEL/default.nix= file may need further customization:
+
+1. Specifying the Python version to use (typically Python 3.10)
+2. Adding environment variables in the script wrapper
+3. Including specific overrides needed for certain Python packages
+
+See existing packages for examples.
+-See existing packages for examples such as [[file:../packages/matminer_lgbm/default.nix][this default.nix]].
+
+TODO: automate common overrides for e.g. tensorflow, pytorch, dgl
+
+TODO: gpu information
+
+** Testing the Model
+
+You should test the model at various points in the workflow:
+
+#+begin_src sh
+# Test with the --test flag for quick verification
+nix run .#$model_name -- --test
+#+end_src
+
+If the model fails to run, debug the issues and make necessary adjustments to:
+- The patch file or run.py file
+- The default.nix configuration
+- Python dependencies in pyproject.toml
+
+*** Verifying Standard Output Files
+
+Most models should produce CSV files with the following naming convention:
+#+begin_src
+AI-SinglePropertyPrediction-{property}-dft_3d-test-mae.csv
+#+end_src
+
+These files should contain predictions for the test set that can be used to verify your environment produces consistent results.
+
+*** Final Steps
+
+Once everything is working properly:
+1. Commit your changes if you're using the patch-based workflow
+2. Update the relevant model status in the packaging status table in the main README
+3. Create a pull request to merge your model into the main repository

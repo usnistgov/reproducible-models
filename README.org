@@ -59,307 +59,32 @@ nix run .#matminer_lgbm -- --test --props exfoliation_energy formation_energy_pe
 
 ** Installing Nix
 
-Official installation instructions for the 'Nix: the package manager' are available at https://nixos.org/download/.
-
-To enable flakes system wide run:
-#+begin_src sh
-echo "extra-experimental-features = nix-command flakes" >> /etc/nix/nix.conf
-#+end_src
-
-To enable flakes for just the current user run:
-#+begin_src sh
-echo "extra-experimental-features = nix-command flakes" >> ~/.config/nix/nix.conf
-#+end_src
-
-While nix itself generally runs on macOS we've seen some issues with some models
-and are currently just targeting x86_64-linux, though you're welcome to try.
-
-The official installation instructions require root access to, at minimum, initialize the =/nix= directory where all packages and derivations are stored.
-While it is possible to use a different path this would mean you can't use cached binaries.
-
-*** Notes for HPC systems with limited permissions and/or NFS
-
-*Consider speaking with your sysadmin about available options before using what follows*
-
-On linux systems where =/nix= can not be created, setting the =store= option in
-your =~/.config/nix/nix.conf= will instruct nix to use the specified directory
-instead (mounting it to =/nix= via mount+user namespaces). More information on
-this is available in the [[https://nix.dev/manual/nix/2.24/store/types/local-store][local store section of the Nix manual]].
-One can use a [[https://hydra.nixos.org/job/nix/maintenance-2.24/buildStatic.nix.x86_64-linux/latest/download-by-type/file/binary-dist][static binary from the hydra CI]], and configure environment
-variables and paths appropriately rather than using the install script above.
-
-Other potential options include [[https://github.com/DavHau/nix-portable][nix-portable]] and [[https://github.com/noamraph/nixsa][nixsa]].
-
-If the nix store and/or $XDG_CACHE_HOME (default ~/.cache) are on filesystems
-which perform poorly when many small files are created (e.g. NFS) things will be
-quite slow. However, some files in =~/.cache/nix= as well as =nix/var= must be
-writable to use nix at all (even after software is built). If high performance
-file systems are only able to be written to from certain nodes, but are
-read-only from compute nodes we can set the nix =store= option to the fast
-filesystem, and create appropriate symlinks to the needed writable paths.
-
-*WARNING: the following is not well tested*
-#+begin_src sh
-FAST_DIR="/toolbox/${USER}/user_nix"
-NFS_DIR="/working/${USER}/user_nix"
-mkdir -p "${FAST_DIR}/"{bin,nix,nix/store,.cache/nix}
-mkdir -p "${NFS_DIR}"{nix,nix/var,.cache/nix}
-ln -s "${NFS_DIR}/nix/var" "${FAST_DIR}/nix/var"
-ln -s "${NFS_DIR}/.cache/nix" "${XDG_CACHE_HOME:-${HOME}/.cache}"
-git init --bare --quiet "${FAST_DIR}/.cache/nix/tarball-cache"
-ln -s "${FAST_DIR}/.cache/nix/tarball-cache" "${NFS_DIR}/.cache/nix/tarball-cache"
-echo "export PATH=${FAST_DIR}/bin:\$PATH" >> ~/.bashrc
-curl -L https://hydra.nixos.org/job/nix/maintenance-2.24/buildStatic.nix.x86_64-linux/latest/download-by-type/file/binary-dist  > ${FAST_DIR}/bin/nix
-chmod +x ${FAST_DIR}/bin/nix
-mkdir -p ~/.config/nix
-cat >> ~/.config/nix/nix.conf << EOF
-store = ${FAST_DIR}
-extra-experimental-features = nix-command flakes
-auto-optimise-store = true
-use-sqlite-wal = false
-substituters = https://cache.nixos.org https://nix-community.cachix.org
-trusted-public-keys = cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY= nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs=
-EOF
-#+end_src
-
-You may want to test that it's working by running from a system where $FAST_DIR is writable:
-#+begin_src sh
-source ~/.bashrc # ensure the nix binary is in your path
-nix run nixpkgs#hello
-#+end_src
-
-To use packages after they have been built to $FAST_DIR/nix/store from locations
-where $FAST_DIR is read-only you can use =nix --offline <rest of command>=.
-
-For example you may want a workflow like the following:
-  On a frontend node with internet access + $FAST_DIR write permissions run
-
-#+begin_src sh
-cd $WORK_DIR
-nix build github:jrbp/reproducible_ml#$MODEL
-#+end_src
-to create a symlink in $WORK_DIR called =result= which links to the $MODEL run script.
-
-Then on the compute node (either interactively or in a submission script) we enter a shell in which the namespace mounts are active and then run the $MODEL script:
-
-#+begin_src sh
-nix --offline shell nixpkgs#nix --command "${WORK_DIR}/result/bin/cfid_chem"
-#+end_src
-
-Note that some of these jobs do a lot of unpacking of files in $(pwd) so it you
-usually want to run them from a fast filesystem
-
-#+begin_src sh
-#!/bin/bash
-#SBATCH --partition=serial             # -p, first available from the list of partitions
-#SBATCH --time=2:00:00               # -t, time (hh:mm:ss or dd-hh:mm:ss)
-#SBATCH --nodes=1                     # -N, total number of machines
-#SBATCH --job-name=cfid_chem          # -J, for your records
-
-# cfid_chem appears to be serial?
-#export OMP_NUM_THREADS=${SLURM_CPUS_PER_TASK}
-
-model=cfid_chem
-workdir="/working/${USER}/reproducible_ml_scratch/${model}"
-result_dir="${workdir}/run_results"
-mkdir -p $result_dir
-cd $(mktemp -d)
-echo $(hostname) >> "${result_dir}/runinfo"
-echo $(pwd) >> "${result_dir}/runinfo"
-nix --offline shell nixpkgs#nix --command "${workdir}/result/bin/${model}"
-cp *.csv.zip  "${result_dir}/"
-#+end_src
+For installation of Nix and special notes for HPC systems, see [[file:docs/installing-nix.org][Installing Nix]].
 
 * Development
-** For packaging a model
-This section is currently focused on packaging existing models in [[https://github.com/usnistgov/jarvis_leaderboard][jarvis_leaderboard]].
 
-As these models were not submitted with the intent that environments, training,
-and inference could all be run automatically in a unified way there can be a
-fair bit of work to get them working. As we adapt these submissions we should
-consider some desirable suggestions for future submissions (e.g. standard cli args or envvars for things like test runs, selecting properties, input/output paths for data and inclusion of a pyproject.toml file).
+For detailed instructions on packaging models, see [[file:docs/packaging-models.org][Packaging Models Guide]].
 
-The following assumes your current working directory is in the repo root (the directory containing this file).
-
-*** Step 1: initialize directory in ./packages for the model, and ensure it is tracked by git
-(recommended) Start a new git branch with the name of the model (done in script below).
-
-We can use ./pkgTemplate to get a rough skeleton of the needed files.
-
-For example, the following sets up some minimal files for [[./packages/matminer_xgboost/README.org][matminer_xgboost]].
-
-#+begin_src sh :results drawer
-MODEL=matminer_xgboost
-REPO_PATH=$(pwd)
-MODEL_PKG_PATH="${REPO_PATH}/packages/${MODEL}"
-TEMPL_PATH="${REPO_PATH}/pkgTemplate"
-if [ ! -d "${MODEL_PKG_PATH}" ]; then
-    git checkout -b $MODEL master
-    mkdir "${MODEL_PKG_PATH}"
-        for tmpl in $TEMPL_PATH/*; do
-            cat $tmpl \
-             | sed -E "s|MODEL_NAME|$MODEL|g" \
-             > "${MODEL_PKG_PATH}/${tmpl##*/}"
-        done
-    git add "${MODEL_PKG_PATH}"
-fi
-#+end_src
-
-#+RESULTS:
-:results:
-:end:
-
-*** Step 2: Declare the python dependencies
-
-Add dependencies to =./packages/$MODEL/pyproject.toml=
-replacing 'PY_DEPENDENCIES' from the copied template.
-
-Ideally these are made available by the model authors, in practice some digging and/or trial and error may be needed.
-One purpose of this repo is to ensure that isn't the case in the future.
-
-As you try to get the module working consider taking notes in the "Environment setup"
-section of =./packages/$MODEL/README.org=.
-
-To assist with this we have a rough helper script which tries to guess which
-python packages are needed by reading a single script:
-
-=nix run .#module-list /path/to/script.py=
-
-will make a rough attempt at listing modules needed.
-
-Once you are satisfied with what you've put in =./packages/$MODEL/pyproject.toml=
-run the following to attempt lock down precise versions of each package:
-
-=nix run .#$MODEL.lock= to create =pdm.lock= file.
-
-The output from pdm may provide suggestions such as adding constraints to your python version in =./packages/$MODEL/pyproject.toml=.
-
-To see if it all works try =nix develop .#$MODEL= to attempt to build the environment and spawn a development shell.
-
-
-*** Step 3: Using the Patch-Based Workflow
-
-**** 3.1: Initial Copy of the Script
-
-First, copy the original run.py file from jarvisLeaderboard using the provided tool:
-
-#+begin_src sh
-nix run .#run-to-local -- $model_name
-git add packages/model_name/src/ packages/$model_name/default.nix
-git commit -m "Add local copy of $model_name run.py for easier modification"
-#+end_src
-
-**** 3.2: Make Necessary Modifications
-
-Modify the run.py script to include the following common changes:
-
-1. Add CLI argument parsing with argparse:
-   - Add --props option for property selection (with "all" option to run all properties)
-   - Add --test flag for faster test mode with reduced parameters
-
-2. Fix path handling:
-   - Use environment variables for benchmark and data paths, JARVIS_BENCHMARKS_DIR should replace relative paths in the jarvis_leaderboard repo
-   - Ensure the jarvis.db.figshare calls which access the use
-     the =store_dir= parameter, setting it to the env var JARVIS_STORE_DIR which is set to use jarvis-db-cache in the default.nix file (see example below).
-
-3. Make other necessary adjustments for the script to work properly
-
-   The =run-to-local= script should have modified default.nix to use your edited run.py file so that you can test your script.
-
-**** 3.3: Create a Patch File
-
-Once your modifications are working, create a patch file and update the default.nix with:
-
-#+begin_src sh
-nix run .#create-patch -- model_name
-#+end_src
-
-This will:
-- Create a patch file with your changes to run.py
-- Update the default.nix file to use this patch file
-- Stage the changes for commit
-
-You may want to verify that the patch is working as expected.
-
-**** 3.4: Remove the src Directory and Commit
-
-After verifying the patched version works correctly:
-
-#+begin_src sh
-rm -rf packages/$model_name/src
-git add -A packages/$model_name/
-git commit -m "Refactor $model_name to use patch-based approach with CLI property selection"
-#+end_src
-
-**** 3.5: Other Patches and Overrides
-
-In addition to the workflow above, the =.packages/$MODEL/default.nix= file may need further customization:
-
-1. Specifying the Python version to use (typically Python 3.10)
-2. Adding environment variables in the script wrapper
-3. Including specific overrides needed for certain Python packages
-
-See existing packages for examples such as [[file:packages/matminer_lgbm/default.nix][this default.nix]].
-
-TODO: automate common overrides for e.g. tensorflow, pytorch, dgl
-
-TODO: gpu information
-
-
-*** Testing the Model
-
-You likely want to test the model at various points in the workflow with
-
-#+begin_src sh
-# Test with the --test flag for quick verification
-nix run .#$model_name -- --test
-#+end_src
-
-If the model fails to run, debug the issues and make necessary adjustments to:
-- The patch file or run.py file
-- The default.nix configuration
-- Python dependencies in pyproject.toml
-
-**** Verifying Standard Output Files
-
-Most models should produce CSV files with the following naming convention:
-#+begin_src
-AI-SinglePropertyPrediction-{property}-dft_3d-test-mae.csv
-#+end_src
-
-These files should contain predictions for the test set that can be used to verify your environment produces consistent results.
-
-**** Final Steps
-
-Once everything is working properly:
-1. Commit your changes if you're using the patch-based workflow
-2. Update the relevant model status in the table below
-3. Create a pull request to merge your model into the main repository
-
-TODO: model status via CI
-
-** packaging status
+** The following summarizes the current status for models with the [[https://pages.nist.gov/jarvis_leaderboard/AI/SinglePropertyPrediction/dft_3d_exfoliation_energy/][exfoliation energy]] property
 # TODO: use CI for this?
-*** for [[https://pages.nist.gov/jarvis_leaderboard/AI/SinglePropertyPrediction/dft_3d_exfoliation_energy/][exfoliation energy]]
 
 | model            | runs? | have results? | agree w/ db? | agree between systems? |
 |------------------+-------+---------------+--------------+------------------------|
 | [[./packages/kgcnn_megnet/README.org][kgcnn_megnet]]     | ✅   | 🚧           | 🚧          | 🚧                    |
-| [[https://github.com/usnistgov/jarvis_leaderboard/tree/main/jarvis_leaderboard/contributions/alignn_model][alignn_model]]     | ⏳   | 🚧           | 🚧          | 🚧                    |
+| [[https://github.com/usnistgov/jarvis_leaderboard/tree/main/jarvis_leaderboard/contributions/alignn_model][alignn_model]]     | 🚧   | 🚧           | 🚧          | 🚧                    |
 | [[./packages/matminer_rf/README.org][matminer_rf]]      | ✅   | 🚧           | 🚧          | 🚧                    |
 | [[./packages/matminer_xgboost/README.org][matminer_xgboost]] | ✅   | 🚧           | 🚧          | 🚧                    |
 | [[https://github.com/usnistgov/jarvis_leaderboard/tree/main/jarvis_leaderboard/contributions/cgcnn_model][cgcnn_model]]      | 🚧   | 🚧           | 🚧          | 🚧                    |
-| [[https://github.com/usnistgov/jarvis_leaderboard/tree/main/jarvis_leaderboard/contributions/matminer_lgbm][matminer_lgbm]]    | ✅   | 🚧           | 🚧          | 🚧                    |
+| [[./packages/matminer_lgbm/README.org][matminer_lgbm]]    | ✅   | 🚧           | 🚧          | 🚧                    |
 | [[./packages/kgcnn_coNGN/README.org][kgcnn_coNGN]]      | ✅   | 🚧           | 🚧          | 🚧                    |
 | [[https://github.com/usnistgov/jarvis_leaderboard/tree/main/jarvis_leaderboard/contributions/matformer][matformer]]        | 🚧   | 🚧           | 🚧          | 🚧                    |
 | [[./packages/kgcnn_dimenetPP/README.org][kgcnn_dimenetPP]]  | ✅   | 🚧           | 🚧          | 🚧                    |
-| [[./packages/cfid_chem/README.org][cfid_chem]]        | ✅   | ✅           | ✅          | 🚧                    |
+| [[./packages/cfid_chem/README.org][cfid_chem]]        | ✅   | ✅           | ✅          | ✅                    |
 | [[./packages/kgcnn_coGN/README.org][kgcnn_coGN]]       | ✅   | 🚧           | 🚧          | 🚧                    |
 | [[./packages/cfid/README.org][cfid]]             | ✅   | ✅           | 🔴          | 🚧                    |
 | [[./packages/kgcnn_cgcnn/README.org][kgcnn_cgcnn]]      | ✅   | 🚧           | 🚧          | 🚧                    |
 | [[./packages/kgcnn_schnet/README.org][kgcnn_schnet]]     | ✅   | 🚧           | 🚧          | 🚧                    |
 
-🚧 = not started
-⏳ = in progress
 ✅ = yes
 🔴 = no
+🚧 = incomplete
