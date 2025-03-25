@@ -1,0 +1,16 @@
+name: runCfid
+on: workflow_dispatch
+jobs:
+  runcfid:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - uses: cachix/install-nix-action@v27
+      with:
+        github_access_token: ${{ secrets.GITHUB_TOKEN }}
+    - run: nix run .#cfid
+    - name: Upload cfid artifacts
+      uses: actions/upload-artifact@v4
+      with:
+        name: cfid-output
+        path: SinglePropertyPrediction-test-exfoliation_energy-dft_3d-AI-mae.csv.zip
