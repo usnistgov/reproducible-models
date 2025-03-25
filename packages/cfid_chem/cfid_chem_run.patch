@@ -15,7 +15,7 @@ index 2e394e6..85259d9 100644
      "formation_energy_peratom",
      "optb88vdw_bandgap",
      "bulk_modulus_kv",
-@@ -55,7 +57,30 @@ props = [
+@@ -55,7 +57,32 @@ props = [
      "dfpt_piezo_max_eij",
      "dfpt_piezo_max_dij",
  ]
@@ -24,6 +24,8 @@ index 2e394e6..85259d9 100644
 +# Parse command line arguments
 +parser = argparse.ArgumentParser(description="Run CFID model on selected properties")
 +parser.add_argument('--props', nargs='+', help='Properties to evaluate (default: exfoliation_energy, use "all" to run all properties)')
++parser.add_argument('--test', action="store_true", 
++                    help="This option does nothing since cfid_chem model is already quite fast.")
 +args = parser.parse_args()
 +
 +# Set default or parse props from CLI args
