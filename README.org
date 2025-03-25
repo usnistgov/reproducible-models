@@ -4,6 +4,8 @@ Nix derivations for reproducing machine learning model environments using [[http
 🚧 This repo is in an early stage of development. 🚧
 
 * Usage
+For installation of nix and notes for use on HPC systems, see [[file:docs/installing-nix.org][Installing Nix]].
+
 Each $MODEL has a directory of the same name under =./packages/=.
 
 On a system with nix installed and flakes enabled you can run the following:
@@ -25,7 +27,9 @@ the same applies to =dev= and =run=
 TODO: GPU options/instructions ([[https://github.com/nix-community/nixGL][nixGL]]?, [[github:numtide/nix-gl-host][nix-gl-host]]?, dream2nix overrides?)
 
 ** Command Line Options
-The packaged models support the following command line options:
+Note: The following uses "." e.g. the current directory, as the path to this repo.
+
+The packaged models should support the following command line options:
 
 - Property selection :: =nix run .#$MODEL -- --props property1 property2= 
   - Run the model for specific properties (e.g., exfoliation_energy, formation_energy_peratom)
@@ -57,15 +61,11 @@ nix run .#matminer_lgbm -- --test --props exfoliation_energy formation_energy_pe
 #+end_src
 
 
-** Installing Nix
-
-For installation of Nix and special notes for HPC systems, see [[file:docs/installing-nix.org][Installing Nix]].
-
-* Development
+* Model status
 
 For detailed instructions on packaging models, see [[file:docs/packaging-models.org][Packaging Models Guide]].
 
-** The following summarizes the current status for models with the [[https://pages.nist.gov/jarvis_leaderboard/AI/SinglePropertyPrediction/dft_3d_exfoliation_energy/][exfoliation energy]] property
+** status of models with the [[https://pages.nist.gov/jarvis_leaderboard/AI/SinglePropertyPrediction/dft_3d_exfoliation_energy/][exfoliation energy]] property
 # TODO: use CI for this?
 
 | model            | runs? | have results? | agree w/ db? | agree between systems? |
