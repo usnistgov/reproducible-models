@@ -1,0 +1,370 @@
+diff --git a/packages/matminer_lgbm/src/run.py b/packages/matminer_lgbm/src/run.py
+index 4aa3506..edacc1f 100644
+--- a/packages/matminer_lgbm/src/run.py
++++ b/packages/matminer_lgbm/src/run.py
+@@ -6,6 +6,7 @@ from tqdm import tqdm
+ import csv
+ import numpy as np
+ import math
++import argparse
+ import lightgbm as lgb
+ from jarvis.ai.pkgs.utils import regr_scores
+ from jarvis.db.figshare import data
+@@ -21,7 +22,7 @@ tqdm.pandas()
+ 
+ # https://github.com/mathsphy/paper-ml-robustness-material-property/blob/main/myfunc.py
+ def StructureFeaturizer(
+-    df_in, col_id="structure", ignore_errors=True, chunksize=30
++    df_in, col_id="structure", ignore_errors=True, chunksize=30, test_mode=False
+ ):
+     """
+     Featurize a dataframe using Matminter Structure featurizer
+@@ -75,7 +76,14 @@ def StructureFeaturizer(
+         StructureComposition(ValenceOrbital(props=["frac"])),
+         StructureComposition(IonProperty(fast=True)),
+     ]
+-    featurizer = MultipleFeaturizer(struc_feat + compo_feat)
++    if test_mode:
++        print(f"TEST MODE: Only IonProperty featurization")
++        # impute_nan to suppress errors, not changed in normal run for comparison with submission
++        featurizer = MultipleFeaturizer([StructureComposition(IonProperty(fast=True, impute_nan=True))])
++        featurizer.set_n_jobs(1)
++    else:
++        featurizer = MultipleFeaturizer(struc_feat + compo_feat)
++    
+     # Set the chunksize used for Pool.map parallelisation
+     featurizer.set_chunksize(chunksize=chunksize)
+     featurizer.fit(df[col_id])
+@@ -146,19 +154,22 @@ def load_dataset(
+     id_prop_dat = os.path.join(root_dir, "id_prop.csv")
+     # from jarvis.db.figshare import data
+     # df = pd.DataFrame(data(name))
+-    if not os.path.exists("X_dft_3d.csv"):
++    # Use test specific file in test mode
++    x_file = "X_dft_3d_test.csv" if args.test else "X_dft_3d.csv"
++    
++    if not os.path.exists(x_file):
+         from jarvis.db.figshare import data
+ 
+-        d = data("dft_3d")
++        d = data("dft_3d", store_dir=os.environ.get("JARVIS_STORE_DIR", os.path.expanduser("~/.cache/jarvis-tools")))
+         df = pd.DataFrame(d)
+         df["structure"] = df["atoms"].progress_apply(
+             lambda x: (
+                 (Atoms.from_dict(x)).get_primitive_atoms
+             ).pymatgen_converter()
+         )
+-        X, failed = StructureFeaturizer(df)
+-        X.to_csv("X_dft_3d.csv")
+-    df = pd.read_csv("X_dft_3d.csv")
++        X, failed = StructureFeaturizer(df, test_mode=args.test)
++        X.to_csv(x_file)
++    df = pd.read_csv(x_file)
+     with open(id_prop_dat, "r") as f:
+         reader = csv.reader(f)
+         data = [row for row in reader]
+@@ -226,122 +237,174 @@ def load_dataset(
+     return X_train, y_train, X_val, y_val, X_test, y_test, id_test
+ 
+ 
+-lgbm = lgb.LGBMRegressor(
+-    # device="gpu",
+-    n_estimators=1740,
+-    learning_rate=0.040552334327414057,
+-    num_leaves=291,
+-    max_depth=16,
+-    min_data_in_leaf=14,
+-)
+-important_features = [
+-    "mean CN_VoronoiNN",
+-    "mean ordering parameter shell 1",
+-    "mean neighbor distance variation",
+-    "avg_dev CN_VoronoiNN",
+-    "mean local difference in NValence",
+-    "MagpieData mean NpUnfilled",
+-    "MagpieData mean NsUnfilled",
+-    "minimum local difference in Number",
+-    "MagpieData mode GSmagmom",
+-    "minimum local difference in Column",
+-    "MagpieData mode NfUnfilled",
+-    "MagpieData mode GSbandgap",
+-    "MagpieData maximum MeltingT",
+-    "avg_dev local difference in NdValence",
+-    "minimum local difference in NpUnfilled",
+-    "MagpieData maximum CovalentRadius",
+-    "MagpieData mode NValence",
+-    "MagpieData range NdUnfilled",
+-    "range local difference in NfValence",
+-    "avg_dev local difference in CovalentRadius",
+-    "minimum local difference in NdValence",
+-    "MagpieData mean NUnfilled",
+-    "MagpieData minimum AtomicWeight",
+-    "MagpieData mode NdUnfilled",
+-    "minimum local difference in NdUnfilled",
+-    "MagpieData mean MeltingT",
+-    "avg_dev local difference in NValence",
+-    "minimum local difference in MeltingT",
+-    "range local difference in NUnfilled",
+-    "MagpieData minimum NValence",
+-    "MagpieData minimum NsUnfilled",
+-    "minimum local difference in NpValence",
+-    "mean ordering parameter shell 3",
+-    "MagpieData minimum GSvolume_pa",
+-    "minimum local difference in GSvolume_pa",
+-    "MagpieData maximum Column",
+-    "frac d valence electrons",
+-    "MagpieData mode NpUnfilled",
+-    "avg_dev local difference in GSbandgap",
+-    "MagpieData minimum NdValence",
+-    "minimum local difference in CovalentRadius",
+-    "MagpieData avg_dev Row",
+-    "MagpieData minimum Electronegativity",
+-    "0-norm",
+-    "MagpieData maximum SpaceGroupNumber",
+-    "MagpieData range Electronegativity",
+-    "compound possible",
+-    "range local difference in Column",
+-    "MagpieData mode NsValence",
+-    "MagpieData mode NfValence",
+-    "minimum local difference in NsUnfilled",
+-    "MagpieData mode NUnfilled",
+-    "minimum neighbor distance variation",
+-    "MagpieData mean MendeleevNumber",
+-    "MagpieData avg_dev GSvolume_pa",
+-    "minimum local difference in GSmagmom",
+-    "minimum local difference in GSbandgap",
+-    "frac s valence electrons",
+-    "MagpieData minimum NfValence",
+-    "MagpieData maximum Row",
+-    "MagpieData minimum GSmagmom",
+-    "MagpieData range NpUnfilled",
+-    "range local difference in Row",
+-    "avg_dev local difference in NsValence",
+-    "MagpieData minimum GSbandgap",
+-    "mean local difference in SpaceGroupNumber",
+-    "MagpieData minimum NdUnfilled",
+-    "MagpieData minimum NUnfilled",
+-    "minimum local difference in NfUnfilled",
+-    "minimum local difference in NfValence",
+-    "MagpieData minimum NpUnfilled",
+-    "MagpieData mode NsUnfilled",
+-    "avg_dev local difference in MendeleevNumber",
+-    "max relative bond length",
+-    "avg_dev local difference in AtomicWeight",
+-    "10-norm",
+-    "avg_dev neighbor distance variation",
+-    "minimum local difference in NUnfilled",
+-    "MagpieData minimum NfUnfilled",
+-    "MagpieData mode Column",
+-    "MagpieData avg_dev MendeleevNumber",
+-    "MagpieData mode SpaceGroupNumber",
+-    "range local difference in NfUnfilled",
+-    "MagpieData mode GSvolume_pa",
+-    "min relative bond length",
+-    "MagpieData maximum NdValence",
+-    "maximum CN_VoronoiNN",
+-    "avg_dev local difference in NpValence",
+-    "MagpieData avg_dev GSmagmom",
+-    "avg_dev local difference in NpUnfilled",
+-]
+-
++# why dead code?
++# lgbm = lgb.LGBMRegressor(
++#     # device="gpu",
++#     n_estimators=1740,
++#     learning_rate=0.040552334327414057,
++#     num_leaves=291,
++#     max_depth=16,
++#     min_data_in_leaf=14,
++# )
++# Parse command line arguments
++parser = argparse.ArgumentParser(description="Run matminer_lgbm model with property selection")
++parser.add_argument("--props", nargs="+", default=["exfoliation_energy"], 
++                    help="Properties to evaluate. Use 'all' for all properties.")
++parser.add_argument("--test", action="store_true", 
++                    help="Run in test mode with reduced parameters for faster execution")
++args = parser.parse_args()
++
++
++
++# Configure model based on test mode
++if args.test:
++    print("Running in TEST MODE with optimizations for faster execution:")
++    print("  - Reduced estimators: 10 instead of 1170")
++    print("  - Reduced num_leaves: 20 instead of 273")
++    print("  - Using only IonProperty featurization")
++    print("NOTE: Should only be used to verify that environment can run the script")
++    lgbm = lgb.LGBMRegressor(
++        n_estimators=10,
++        learning_rate=0.15,
++        num_leaves=20,
++    )
++    important_features = [
++        "max ionic char",
++        "avg ionic char",
++    ]
++else:
++    important_features = [
++        "mean CN_VoronoiNN",
++        "mean ordering parameter shell 1",
++        "mean neighbor distance variation",
++        "avg_dev CN_VoronoiNN",
++        "mean local difference in NValence",
++        "MagpieData mean NpUnfilled",
++        "MagpieData mean NsUnfilled",
++        "minimum local difference in Number",
++        "MagpieData mode GSmagmom",
++        "minimum local difference in Column",
++        "MagpieData mode NfUnfilled",
++        "MagpieData mode GSbandgap",
++        "MagpieData maximum MeltingT",
++        "avg_dev local difference in NdValence",
++        "minimum local difference in NpUnfilled",
++        "MagpieData maximum CovalentRadius",
++        "MagpieData mode NValence",
++        "MagpieData range NdUnfilled",
++        "range local difference in NfValence",
++        "avg_dev local difference in CovalentRadius",
++        "minimum local difference in NdValence",
++        "MagpieData mean NUnfilled",
++        "MagpieData minimum AtomicWeight",
++        "MagpieData mode NdUnfilled",
++        "minimum local difference in NdUnfilled",
++        "MagpieData mean MeltingT",
++        "avg_dev local difference in NValence",
++        "minimum local difference in MeltingT",
++        "range local difference in NUnfilled",
++        "MagpieData minimum NValence",
++        "MagpieData minimum NsUnfilled",
++        "minimum local difference in NpValence",
++        "mean ordering parameter shell 3",
++        "MagpieData minimum GSvolume_pa",
++        "minimum local difference in GSvolume_pa",
++        "MagpieData maximum Column",
++        "frac d valence electrons",
++        "MagpieData mode NpUnfilled",
++        "avg_dev local difference in GSbandgap",
++        "MagpieData minimum NdValence",
++        "minimum local difference in CovalentRadius",
++        "MagpieData avg_dev Row",
++        "MagpieData minimum Electronegativity",
++        "0-norm",
++        "MagpieData maximum SpaceGroupNumber",
++        "MagpieData range Electronegativity",
++        "compound possible",
++        "range local difference in Column",
++        "MagpieData mode NsValence",
++        "MagpieData mode NfValence",
++        "minimum local difference in NsUnfilled",
++        "MagpieData mode NUnfilled",
++        "minimum neighbor distance variation",
++        "MagpieData mean MendeleevNumber",
++        "MagpieData avg_dev GSvolume_pa",
++        "minimum local difference in GSmagmom",
++        "minimum local difference in GSbandgap",
++        "frac s valence electrons",
++        "MagpieData minimum NfValence",
++        "MagpieData maximum Row",
++        "MagpieData minimum GSmagmom",
++        "MagpieData range NpUnfilled",
++        "range local difference in Row",
++        "avg_dev local difference in NsValence",
++        "MagpieData minimum GSbandgap",
++        "mean local difference in SpaceGroupNumber",
++        "MagpieData minimum NdUnfilled",
++        "MagpieData minimum NUnfilled",
++        "minimum local difference in NfUnfilled",
++        "minimum local difference in NfValence",
++        "MagpieData minimum NpUnfilled",
++        "MagpieData mode NsUnfilled",
++        "avg_dev local difference in MendeleevNumber",
++        "max relative bond length",
++        "avg_dev local difference in AtomicWeight",
++        "10-norm",
++        "avg_dev neighbor distance variation",
++        "minimum local difference in NUnfilled",
++        "MagpieData minimum NfUnfilled",
++        "MagpieData mode Column",
++        "MagpieData avg_dev MendeleevNumber",
++        "MagpieData mode SpaceGroupNumber",
++        "range local difference in NfUnfilled",
++        "MagpieData mode GSvolume_pa",
++        "min relative bond length",
++        "MagpieData maximum NdValence",
++        "maximum CN_VoronoiNN",
++        "avg_dev local difference in NpValence",
++        "MagpieData avg_dev GSmagmom",
++        "avg_dev local difference in NpUnfilled",
++    ]
++    lgbm = lgb.LGBMRegressor(
++        # device="gpu",
++        n_estimators=1170,
++        learning_rate=0.15375236057119931,
++        num_leaves=273,
++    )
+ 
+-lgbm = lgb.LGBMRegressor(
+-    # device="gpu",
+-    n_estimators=1170,
+-    learning_rate=0.15375236057119931,
+-    num_leaves=273,
+-)
++# No longer needed since we use args.props
++# prop = ["exfoliation_energy"]
++
++# Define the task
++task = 'SinglePropertyPrediction'
++
++# Determine which properties to evaluate based on CLI args
++selected_props = []
++if "all" in args.props:
++    selected_props = props
++    print(f"Will evaluate ALL properties: {', '.join(selected_props)}")
++else:
++    # Check if specified properties are valid
++    for prop in args.props:
++        if prop in props:
++            selected_props.append(prop)
++        else:
++            print(f"Warning: Property '{prop}' not found in available properties")
++            print(f"Available properties: {', '.join(props)}")
+ 
+-prop = ["exfoliation_energy"]
+-# lgbm = lgb.LGBMRegressor()
++if not selected_props:
++    print(f"No valid properties selected. Exiting.")
++    exit(1)
++    
++print(f"Will evaluate {len(selected_props)} properties: {', '.join(selected_props)}")
+ 
+-for prop in props:
++# Loop through selected properties
++for prop in selected_props:
+     fname = "AI-SinglePropertyPrediction-" + prop + "-dft_3d-test-mae.csv"
++    # Use environment variable if available, otherwise use default path
++    benchmarks_dir = os.environ.get("JARVIS_BENCHMARKS_DIR", "../../dataset")
+     json_zip = (
+-        "../../dataset/AI/SinglePropertyPrediction/dft_3d_"
++        f"{benchmarks_dir}/AI/SinglePropertyPrediction/dft_3d_"
+         + prop
+         + ".json.zip"
+     )
+@@ -361,7 +424,7 @@ for prop in props:
+     # os.chdir(output_path)
+     id_prop = os.path.join(output_path, "id_prop.csv")
+     info = {}
+-    dat = data("dft_3d")
++    dat = data("dft_3d", store_dir=os.environ.get("JARVIS_STORE_DIR", os.path.expanduser("~/.cache/jarvis-tools")))
+     id_tag = "jid"
+     for i in dat:
+         info[i[id_tag]] = Atoms.from_dict(i["atoms"])
+@@ -401,7 +464,9 @@ for prop in props:
+         target=prop,
+     )
+ 
++    print("Fitting LGBM model...")
+     lgbm.fit(X_train, y_train)
++    print("Predicting on test data...")
+     pred = lgbm.predict(X_test)
+     reg_sc = regr_scores(y_test, pred)
+     print(prop, reg_sc["mae"])
