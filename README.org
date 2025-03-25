@@ -81,7 +81,7 @@ For detailed instructions on packaging models, see [[file:docs/packaging-models.
 | [[./packages/kgcnn_dimenetPP/README.org][kgcnn_dimenetPP]]  | ✅   | 🚧           | 🚧          | 🚧                    |
 | [[./packages/cfid_chem/README.org][cfid_chem]]        | ✅   | ✅           | ✅          | ✅                    |
 | [[./packages/kgcnn_coGN/README.org][kgcnn_coGN]]       | ✅   | 🚧           | 🚧          | 🚧                    |
-| [[./packages/cfid/README.org][cfid]]             | ✅   | ✅           | 🔴          | 🚧                    |
+| [[./packages/cfid/README.org][cfid]]             | ✅   | ✅           | 🔴          | ✅                    |
 | [[./packages/kgcnn_cgcnn/README.org][kgcnn_cgcnn]]      | ✅   | 🚧           | 🚧          | 🚧                    |
 | [[./packages/kgcnn_schnet/README.org][kgcnn_schnet]]     | ✅   | 🚧           | 🚧          | 🚧                    |
 
