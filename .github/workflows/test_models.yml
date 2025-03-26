@@ -12,8 +12,9 @@ on:
       - 'packages/**'
 
 jobs:
-  test-alignn-model:
-    uses: ./.github/workflows/test_alignn_model.yml
+  # apparently can only have 20 here?
+  # test-alignn-model:
+  #   uses: ./.github/workflows/test_alignn_model.yml
   
   test-cfid:
     uses: ./.github/workflows/test_cfid.yml
