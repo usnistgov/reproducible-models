@@ -1,0 +1,14 @@
+# Template for model workflow - Copy this file to create a new model workflow
+# Replace MODEL_NAME with the actual model name (e.g., matminer_lgbm)
+
+name: Test MODEL_NAME
+
+on:
+  workflow_dispatch:  # Allows manual triggering
+  workflow_call:      # Allows calling from the main workflow
+
+jobs:
+  test:
+    uses: ./.github/workflows/test_env.yml
+    with:
+      model_name: MODEL_NAME

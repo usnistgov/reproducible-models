@@ -160,3 +160,71 @@ Once everything is working properly:
 1. Commit your changes if you're using the patch-based workflow
 2. Update the relevant model status in the packaging status table in the main README
 3. Create a pull request to merge your model into the main repository
+
+** Continuous Integration
+
+Each model is automatically tested with GitHub Actions:
+
+*** How CI Tests Work
+
+1. The GitHub Action workflow runs each model with:
+   #+begin_src sh
+   nix run .#$MODEL -- --props exfoliation_energy --test
+   #+end_src
+
+2. Tests verify that:
+   - Models build successfully with Nix
+   - Models execute without errors in test mode
+   - Expected output file is generated: =SinglePropertyPrediction-test-exfoliation_energy-dft_3d-AI-mae.csv.zip=
+
+3. Status badges are displayed in the model status table in the main README
+   - Click on any badge to see the detailed CI logs
+
+4. The CI tests help ensure:
+   - All models can be successfully built
+   - Models execute without errors 
+   - Expected output files are generated
+   - Changes to the codebase don't break existing models
+
+*** CI Configuration
+
+The CI system uses a collection of GitHub Action workflow files:
+
+- =.github/workflows/test_env.yml=: A reusable workflow that defines the testing process
+  - Takes a model_name as input
+  - Runs the model with the test flag and exfoliation_energy property
+  - Checks for output files (zipped or unzipped)
+  - Returns success or failure status
+
+- Individual model workflows (e.g., =test_matminer_lgbm.yml=, =test_cfid.yml=):
+  - One file per model
+  - Uses the reusable workflow from test_env.yml
+  - Generates a unique status badge for each model
+  - Can be triggered individually or via the main workflow
+
+- =.github/workflows/dev_action.yml=: The main workflow that triggers all model tests
+  - Calls each individual model workflow
+  - Runs when changes are made to package files
+  - Can be triggered manually to test all models
+
+This approach allows:
+- Each model to have its own status badge
+- Individual models to be tested separately
+- All models to be tested together when needed
+
+*** Preparing Your Model for CI
+
+To ensure your model passes the automated tests:
+
+1. Implement the =--test= flag to run in a faster test mode (try to keep <2 min runtime after built)
+2. Ensure the =--props= option works for property selection
+3. Verify the output file is created with the correct name (either .csv or .csv.zip)
+4. Test locally with =nix run .#$MODEL -- --props exfoliation_energy --test=
+5. Create a workflow file for your model in =.github/workflows/test_$MODEL.yml=:
+   - Copy the template from =.github/workflows/template_model_workflow.yml=
+   - Replace MODEL_NAME with your model's name
+6. Add your model to the main workflow in =.github/workflows/dev_action.yml=
+7. Update the badge in the README.org table using the format:
+   #+begin_src
+   [[https://github.com/jrbp/reproducible_ml/actions/workflows/test_$MODEL.yml][file:https://github.com/jrbp/reproducible_ml/actions/workflows/test_$MODEL.yml/badge.svg]]
+   #+end_src

@@ -1,0 +1,49 @@
+name: Test All Models
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ master ]
+    paths:
+      - 'packages/**'
+  pull_request:
+    branches: [ master ]
+    paths:
+      - 'packages/**'
+
+jobs:
+  test-alignn-model:
+    uses: ./.github/workflows/test_alignn_model.yml
+  
+  test-cfid:
+    uses: ./.github/workflows/test_cfid.yml
+    
+  test-cfid-chem:
+    uses: ./.github/workflows/test_cfid_chem.yml
+
+  test-kgcnn-cgcnn:
+    uses: ./.github/workflows/test_kgcnn_cgcnn.yml
+
+  test-kgcnn-cogn:
+    uses: ./.github/workflows/test_kgcnn_coGN.yml
+
+  test-kgcnn-congn:
+    uses: ./.github/workflows/test_kgcnn_coNGN.yml
+
+  test-kgcnn-dimenetpp:
+    uses: ./.github/workflows/test_kgcnn_dimenetPP.yml
+
+  test-kgcnn-megnet:
+    uses: ./.github/workflows/test_kgcnn_megnet.yml
+
+  test-kgcnn-schnet:
+    uses: ./.github/workflows/test_kgcnn_schnet.yml
+
+  test-matminer-lgbm:
+    uses: ./.github/workflows/test_matminer_lgbm.yml
+
+  test-matminer-rf:
+    uses: ./.github/workflows/test_matminer_rf.yml
+
+  test-matminer-xgboost:
+    uses: ./.github/workflows/test_matminer_xgboost.yml

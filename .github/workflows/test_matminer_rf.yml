@@ -1,0 +1,11 @@
+name: Test matminer_rf
+
+on:
+  workflow_dispatch:
+  workflow_call:
+
+jobs:
+  test:
+    uses: ./.github/workflows/test_env.yml
+    with:
+      model_name: matminer_rf

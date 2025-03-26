@@ -65,25 +65,26 @@ nix run .#matminer_lgbm -- --test --props exfoliation_energy formation_energy_pe
 
 For detailed instructions on packaging models, see [[file:docs/packaging-models.org][Packaging Models Guide]].
 
-** status of models with the [[https://pages.nist.gov/jarvis_leaderboard/AI/SinglePropertyPrediction/dft_3d_exfoliation_energy/][exfoliation energy]] property
-# TODO: use CI for this?
+** Status of models with the [[https://pages.nist.gov/jarvis_leaderboard/AI/SinglePropertyPrediction/dft_3d_exfoliation_energy/][exfoliation energy]] property
 
-| model            | runs? | have results? | agree w/ db? | agree between systems? |
-|------------------+-------+---------------+--------------+------------------------|
-| [[./packages/kgcnn_megnet/README.org][kgcnn_megnet]]     | ✅   | 🚧           | 🚧          | 🚧                    |
-| [[https://github.com/usnistgov/jarvis_leaderboard/tree/main/jarvis_leaderboard/contributions/alignn_model][alignn_model]]     | 🚧   | 🚧           | 🚧          | 🚧                    |
-| [[./packages/matminer_rf/README.org][matminer_rf]]      | ✅   | 🚧           | 🚧          | 🚧                    |
-| [[./packages/matminer_xgboost/README.org][matminer_xgboost]] | ✅   | 🚧           | 🚧          | 🚧                    |
-| [[https://github.com/usnistgov/jarvis_leaderboard/tree/main/jarvis_leaderboard/contributions/cgcnn_model][cgcnn_model]]      | 🚧   | 🚧           | 🚧          | 🚧                    |
-| [[./packages/matminer_lgbm/README.org][matminer_lgbm]]    | ✅   | 🚧           | 🚧          | 🚧                    |
-| [[./packages/kgcnn_coNGN/README.org][kgcnn_coNGN]]      | ✅   | 🚧           | 🚧          | 🚧                    |
-| [[https://github.com/usnistgov/jarvis_leaderboard/tree/main/jarvis_leaderboard/contributions/matformer][matformer]]        | 🚧   | 🚧           | 🚧          | 🚧                    |
-| [[./packages/kgcnn_dimenetPP/README.org][kgcnn_dimenetPP]]  | ✅   | 🚧           | 🚧          | 🚧                    |
-| [[./packages/cfid_chem/README.org][cfid_chem]]        | ✅   | ✅           | ✅          | ✅                    |
-| [[./packages/kgcnn_coGN/README.org][kgcnn_coGN]]       | ✅   | 🚧           | 🚧          | 🚧                    |
-| [[./packages/cfid/README.org][cfid]]             | ✅   | ✅           | 🔴          | ✅                    |
-| [[./packages/kgcnn_cgcnn/README.org][kgcnn_cgcnn]]      | ✅   | 🚧           | 🚧          | 🚧                    |
-| [[./packages/kgcnn_schnet/README.org][kgcnn_schnet]]     | ✅   | 🚧           | 🚧          | 🚧                    |
+
+
+| model            | runs? | have results? | agree w/ db? | agree between systems? | CI Status (badges broken) |
+|------------------+-------+---------------+--------------+------------------------|-----------|
+| [[./packages/kgcnn_megnet/README.org][kgcnn_megnet]]     | ✅   | 🚧           | 🚧          | 🚧                    | [[https://github.com/jrbp/reproducible_ml/actions/workflows/test_kgcnn_megnet.yml][file:https://github.com/jrbp/reproducible_ml/actions/workflows/test_kgcnn_megnet.yml/badge.svg]] |
+| [[https://github.com/usnistgov/jarvis_leaderboard/tree/main/jarvis_leaderboard/contributions/alignn_model][alignn_model]]     | 🚧   | 🚧           | 🚧          | 🚧                    | [[https://github.com/jrbp/reproducible_ml/actions/workflows/test_alignn_model.yml][file:https://github.com/jrbp/reproducible_ml/actions/workflows/test_alignn_model.yml/badge.svg]] |
+| [[./packages/matminer_rf/README.org][matminer_rf]]      | ✅   | 🚧           | 🚧          | 🚧                    | [[https://github.com/jrbp/reproducible_ml/actions/workflows/test_matminer_rf.yml][file:https://github.com/jrbp/reproducible_ml/actions/workflows/test_matminer_rf.yml/badge.svg]] |
+| [[./packages/matminer_xgboost/README.org][matminer_xgboost]] | ✅   | 🚧           | 🚧          | 🚧                    | [[https://github.com/jrbp/reproducible_ml/actions/workflows/test_matminer_xgboost.yml][file:https://github.com/jrbp/reproducible_ml/actions/workflows/test_matminer_xgboost.yml/badge.svg]] |
+| [[https://github.com/usnistgov/jarvis_leaderboard/tree/main/jarvis_leaderboard/contributions/cgcnn_model][cgcnn_model]]      | 🚧   | 🚧           | 🚧          | 🚧                    | N/A |
+| [[./packages/matminer_lgbm/README.org][matminer_lgbm]]    | ✅   | 🚧           | 🚧          | 🚧                    | [[https://github.com/jrbp/reproducible_ml/actions/workflows/test_matminer_lgbm.yml][file:https://github.com/jrbp/reproducible_ml/actions/workflows/test_matminer_lgbm.yml/badge.svg]]   |
+| [[./packages/kgcnn_coNGN/README.org][kgcnn_coNGN]]      | ✅   | 🚧           | 🚧          | 🚧                    | [[https://github.com/jrbp/reproducible_ml/actions/workflows/test_kgcnn_coNGN.yml][file:https://github.com/jrbp/reproducible_ml/actions/workflows/test_kgcnn_coNGN.yml/badge.svg]] |
+| [[https://github.com/usnistgov/jarvis_leaderboard/tree/main/jarvis_leaderboard/contributions/matformer][matformer]]        | 🚧   | 🚧           | 🚧          | 🚧                    | N/A |
+| [[./packages/kgcnn_dimenetPP/README.org][kgcnn_dimenetPP]]  | ✅   | 🚧           | 🚧          | 🚧                    | [[https://github.com/jrbp/reproducible_ml/actions/workflows/test_kgcnn_dimenetPP.yml][file:https://github.com/jrbp/reproducible_ml/actions/workflows/test_kgcnn_dimenetPP.yml/badge.svg]] |
+| [[./packages/cfid_chem/README.org][cfid_chem]]        | ✅   | ✅           | ✅          | ✅                    | [[https://github.com/jrbp/reproducible_ml/actions/workflows/test_cfid_chem.yml][file:https://github.com/jrbp/reproducible_ml/actions/workflows/test_cfid_chem.yml/badge.svg]] |
+| [[./packages/kgcnn_coGN/README.org][kgcnn_coGN]]       | ✅   | 🚧           | 🚧          | 🚧                    | [[https://github.com/jrbp/reproducible_ml/actions/workflows/test_kgcnn_coGN.yml][file:https://github.com/jrbp/reproducible_ml/actions/workflows/test_kgcnn_coGN.yml/badge.svg]] |
+| [[./packages/cfid/README.org][cfid]]             | ✅   | ✅           | 🔴          | ✅                    | [[https://github.com/jrbp/reproducible_ml/actions/workflows/test_cfid.yml][file:https://github.com/jrbp/reproducible_ml/actions/workflows/test_cfid.yml/badge.svg]] |
+| [[./packages/kgcnn_cgcnn/README.org][kgcnn_cgcnn]]      | ✅   | 🚧           | 🚧          | 🚧                    | [[https://github.com/jrbp/reproducible_ml/actions/workflows/test_kgcnn_cgcnn.yml][file:https://github.com/jrbp/reproducible_ml/actions/workflows/test_kgcnn_cgcnn.yml/badge.svg]] |
+| [[./packages/kgcnn_schnet/README.org][kgcnn_schnet]]     | ✅   | 🚧           | 🚧          | 🚧                    | [[https://github.com/jrbp/reproducible_ml/actions/workflows/test_kgcnn_schnet.yml][file:https://github.com/jrbp/reproducible_ml/actions/workflows/test_kgcnn_schnet.yml/badge.svg]] |
 
 ✅ = yes
 🔴 = no

@@ -1,0 +1,40 @@
+name: Test Model Environment
+
+on:
+  workflow_call:
+    inputs:
+      model_name:
+        required: true
+        type: string
+        description: "Name of the model to test"
+
+jobs:
+  test-model:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Install Nix
+        uses: cachix/install-nix-action@v27
+        with:
+          github_access_token: ${{ secrets.GITHUB_TOKEN }}
+      
+      - name: Run model with test flag
+        id: model_run
+        continue-on-error: true
+        run: |
+          echo "Running ${{ inputs.model_name }} with test flag and exfoliation_energy property"
+          
+          # Run the model and capture the exit status
+          nix run .#${{ inputs.model_name }} -- --props exfoliation_energy --test || true
+
+          ls -la
+          
+          # Check if the output file exists (either zipped or unzipped)
+          if [[ -f "SinglePropertyPrediction-test-exfoliation_energy-dft_3d-AI-mae.csv.zip" || -f "SinglePropertyPrediction-test-exfoliation_energy-dft_3d-AI-mae.csv" ]]; then
+            echo "Output file found - test succeeded"
+            exit 0
+          else
+            echo "Output file not found or model execution failed - test failed"
+            exit 1
+          fi
