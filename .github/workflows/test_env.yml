@@ -14,6 +14,8 @@ on:
 
 jobs:
   test-model:
+    permissions:
+      actions: write #manage cache
     runs-on: ubuntu-latest
     outputs:
       success: ${{ steps.model_test.outputs.success }}
