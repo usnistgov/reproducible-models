@@ -69,7 +69,7 @@ For detailed instructions on packaging models, see [[file:docs/packaging-models.
 
 
 
-| model            | runs? | have results? | agree w/ db? | agree between systems? | CI Status (badges broken) |
+| model            | runs? | have results? | agree w/ db? | agree between systems? | CI Status  |
 |------------------+-------+---------------+--------------+------------------------|-----------|
 | [[./packages/kgcnn_megnet/README.org][kgcnn_megnet]]     | ✅   | 🚧           | 🚧          | 🚧                    | [[https://github.com/jrbp/reproducible_ml/actions/workflows/test_kgcnn_megnet.yml][file:https://github.com/jrbp/reproducible_ml/actions/workflows/test_kgcnn_megnet.yml/badge.svg]] |
 | [[https://github.com/usnistgov/jarvis_leaderboard/tree/main/jarvis_leaderboard/contributions/alignn_model][alignn_model]]     | 🚧   | 🚧           | 🚧          | 🚧                    | [[https://github.com/jrbp/reproducible_ml/actions/workflows/test_alignn_model.yml][file:https://github.com/jrbp/reproducible_ml/actions/workflows/test_alignn_model.yml/badge.svg]] |
