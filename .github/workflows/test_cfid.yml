@@ -9,3 +9,18 @@ jobs:
     uses: ./.github/workflows/test_env.yml
     with:
       model_name: cfid
+  
+  # Add a final job that depends on the test job and will fail if the test fails
+  results:
+    needs: test
+    runs-on: ubuntu-latest
+    if: always()  # This ensures this job always runs, even if the test job fails
+    steps:
+      - name: Check test result
+        run: |
+          if [[ "${{ needs.test.outputs.test_success }}" != "true" ]]; then
+            echo "Model test failed"
+            exit 1
+          else
+            echo "Model test succeeded"
+          fi

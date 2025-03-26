@@ -199,7 +199,8 @@ The CI system uses a collection of GitHub Action workflow files:
 - Individual model workflows (e.g., =test_matminer_lgbm.yml=, =test_cfid.yml=):
   - One file per model
   - Uses the reusable workflow from test_env.yml
-  - Generates a unique status badge for each model
+  - Has a "results" job that checks the output from the test and fails if needed
+  - Generates a unique status badge for each model that accurately reflects test status
   - Can be triggered individually or via the main workflow
 
 - =.github/workflows/dev_action.yml=: The main workflow that triggers all model tests
