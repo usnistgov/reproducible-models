@@ -227,5 +227,5 @@ To ensure your model passes the automated tests:
 6. Add your model to the main workflow in =.github/workflows/dev_action.yml=
 7. Update the badge in the README.org table using the format:
    #+begin_src
-   [[https://github.com/jrbp/reproducible_ml/actions/workflows/test_$MODEL.yml][file:https://github.com/jrbp/reproducible_ml/actions/workflows/test_$MODEL.yml/badge.svg]]
+   [[https://github.com/usnistgov/reproducible-models/actions/workflows/test_$MODEL.yml][file:https://github.com/usnistgov/reproducible-models/actions/workflows/test_$MODEL.yml/badge.svg]]
    #+end_src

@@ -79,7 +79,7 @@ For example you may want a workflow like the following:
 
 #+begin_src sh
 cd $WORK_DIR
-nix build github:jrbp/reproducible_ml#$MODEL
+nix build github:usnistgov/reproducible-models#$MODEL
 #+end_src
 to create a symlink in $WORK_DIR called =result= which links to the $MODEL run script.
 
@@ -103,7 +103,7 @@ usually want to run them from a fast filesystem
 #export OMP_NUM_THREADS=${SLURM_CPUS_PER_TASK}
 
 model=cfid_chem
-workdir="/working/${USER}/reproducible_ml_scratch/${model}"
+workdir="/working/${USER}/reproducible-models_scratch/${model}"
 result_dir="${workdir}/run_results"
 mkdir -p $result_dir
 cd $(mktemp -d)
