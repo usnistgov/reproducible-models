@@ -9,7 +9,9 @@
   ];
   deps = {nixpkgs, ...}: {
     linkFarm = nixpkgs.linkFarm;
-    db_info = [
+    db_info = let
+      fsUrlBase = "https://api.figshare.com/v2/file/download";
+    in [
       {
         doi = "https://doi.org/10.6084/m9.figshare.6815705";
         dataset_name = "dft_2d";
@@ -34,28 +36,28 @@
       {
         doi = "https://doi.org/10.6084/m9.figshare.22583677";
         dataset_name = "ssub";
-        url = "https://figshare.com/ndownloader/files/40084921";
+        url = "${fsUrlBase}/40084921";
         js_tag = "ssub.json";
         hash = "sha256-nzj0MECxdPlqEiQfbFEq4aIQzKDtULrtvrKq0+Zet8g=";
       }
       {
         doi = "https://doi.org/10.6084/m9.figshare.22975787";
         dataset_name = "supercon_chem";
-        url = "https://figshare.com/ndownloader/files/40719260";
+        url = "${fsUrlBase}/40719260";
         js_tag = "supercon_chem.json";
         hash = "sha256-FLdImCKhwlQHzWyDmJ38p/FCY9/mtdyfhZlpQwwJ5bc=";
       }
       {
         doi = "https://doi.org/10.6084/m9.figshare.22976285";
         dataset_name = "mag2d_chem";
-        url = "https://figshare.com/ndownloader/files/40720004";
+        url = "${fsUrlBase}/40720004";
         js_tag = "mag2d_chem.json";
         hash = "sha256-NNvMRdgRRvTyTY3fV7YJqmZbyKu8cPd18oDCgmfHLHY=";
       }
       {
         doi = "https://doi.org/10.6084/m9.figshare.25832614";
         dataset_name = "surfacedb";
-        url = "https://figshare.com/ndownloader/files/46355689";
+        url = "${fsUrlBase}/46355689";
         js_tag = "surface_db_dd.json";
         hash = "sha256-Yc5D91WJXtYogoVjGOqfvWe/OOFck6plCeFtHC8B3P4=";
       }
@@ -67,9 +69,9 @@
         hash = "sha256-8CPLwP0CL1viKmYXjDM5+gJEkxtFIHnhYlqdos8Cacs=";
       }
       {
-        doi = "https://doi.org/10.6084/m9.figshare.23000573";
+        doi = "https://doi.org/10.6084/m9.figshare.23000573.v1";
         dataset_name = "vacancydb";
-        url = "https://figshare.com/ndownloader/files/40750811";
+        url = "${fsUrlBase}/40750811";
         js_tag = "vacancydb.json";
         hash = "sha256-C0ySp0DCiSsjs1OqwuPl1oy+kP9t+yGgpdenGFtMmmg=";
       }
