@@ -4,27 +4,20 @@ Nix derivations for reproducing machine learning model environments using [[http
 🚧 This repo is in an early stage of development. 🚧
 
 * Usage
-For installation of nix and notes for use on HPC systems, see [[file:docs/installing-nix.org][Installing Nix]].
-
 Each $MODEL has a directory of the same name under =./packages/=.
 
-On a system with nix installed and flakes enabled you can run the following:
+On a system with nix installed and flakes enabled (see link below) you can:
 
 - enter dev shell  :: =nix develop github:usnistgov/reproducible-models#$MODEL=
 - run model script :: =nix run github:usnistgov/reproducible-models#$MODEL=
 - create symlink to package in ./result :: =nix build github:usnistgov/reproducible-models#$MODEL=
 
-NOTE: While the repo is private and if you have appropriate ssh keys set up we instead run
+For example, with MODEL=[[file:packages/cfid_chem/README.org][cfid_chem]] you can use =nix run github:usnistgov/reproducible-models#cfid_chem=.
 
-=nix build git+ssh://git@github.com/usnistgov/reproducible-models#$MODEL=
+If you clone a copy of the repo locally you can instead use
+=nix develop $PATH_TO_LOCAL_REPO#$MODEL= (and similar for =build= and =run=).
 
-or just use a local copy with
-
-=nix build /path/to/repo#$MODEL=
-
-the same applies to =dev= and =run=
-
-TODO: GPU options/instructions ([[https://github.com/nix-community/nixGL][nixGL]]?, [[github:numtide/nix-gl-host][nix-gl-host]]?, dream2nix overrides?)
+For installation of nix and notes for use on HPC systems, see [[file:docs/installing-nix.org][Installing Nix]].
 
 ** Command Line Options
 Note: The following uses "." e.g. the current directory, as the path to this repo.
